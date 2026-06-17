@@ -90,4 +90,246 @@ func TestLiveEndpoints(t *testing.T) {
 		}
 		t.Logf("Success! Found %d disaster assembly areas.", res.KayitSayisi)
 	})
+
+	t.Run("Cografi - GetAdaYarimadaList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Cografi.GetAdaYarimadaList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched islands/peninsulas.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Egitim - GetUniversitelerList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Egitim.GetUniversitelerList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched universities.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Hizmet - GetHizmetNoktaList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Hizmet.GetHizmetNoktaList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched service points.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Iklim - GetHavaKalitesiIstasyonlari", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Iklim.GetHavaKalitesiIstasyonlari(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched air quality stations.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Izban - GetIstasyonList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Izban.GetIstasyonList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched IZBAN stations.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("IzmirimKart - GetDolumNoktalari", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.IzmirimKart.GetDolumNoktalari(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched IzmirimKart fill points.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Izsu - GetBarajDolulukOranlari", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Izsu.GetBarajDolulukOranlari(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched dam statuses.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Iztek - GetAskidaIzmirimKartIstatistik", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Iztek.GetAskidaIzmirimKartIstatistik(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched Askida IzmirimKart stats.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Kamu - GetBelediyelerList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Kamu.GetBelediyelerList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched municipalities.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Kutuphane - GetKutuphanelerList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Kutuphane.GetKutuphanelerList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched libraries.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Metro - GetIstasyonList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Metro.GetIstasyonList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched Metro stations.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Pazarlar - GetList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Pazarlar.GetList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched markets.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Plaj - GetPlajlarList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Plaj.GetPlajlarList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched beaches.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Sosyal - GetHuzurevleriList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Sosyal.GetHuzurevleriList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched nursing homes.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Spor - GetStadyumlarList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Spor.GetStadyumlarList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched stadiums.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Taksi - GetDurakList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Taksi.GetDurakList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched taxi stops.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Tarihi - GetTarihiCarsiHanlarList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Tarihi.GetTarihiCarsiHanlarList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched historical bazaars.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Trafik - GetKameraList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Trafik.GetKameraList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched traffic cameras.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Tramvay - GetHatList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Tramvay.GetHatList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched tram lines.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Tren - GetTrenGarlariList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Tren.GetTrenGarlariList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched train stations.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Vapur - GetIskeleList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Vapur.GetIskeleList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched ferry ports.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
+
+	t.Run("Wizmirnet - GetList", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		res, err := izmirClient.Wizmirnet.GetList(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		t.Log("Success! Fetched Wizmirnet points.")
+		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+	})
 }

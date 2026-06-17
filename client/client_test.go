@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 	"net/http"
 	"net/http/httptest"
 	"testing"

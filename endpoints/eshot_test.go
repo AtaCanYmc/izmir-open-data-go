@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
+	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
 
 // mockHTTPClient allows mocking an http.Client.
@@ -41,10 +41,10 @@ func TestEshotGetDuragaYaklasanOtobusList(t *testing.T) {
 	}))
 	defer mockServer.Close()
 
-	client := core.NewClient(core.WithHTTPClient(mockServer.Client()))
-	client.BaseURL = mockServer.URL + "/api/"
+	client_inst := client.NewClient(client.WithHTTPClient(mockServer.Client()))
+	client_inst.BaseURL = mockServer.URL + "/api/"
 
-	eshotEndpoint := NewEshotEndpoint(client)
+	eshotEndpoint := NewEshotEndpoint(client_inst)
 
 	buses, err := eshotEndpoint.GetDuragaYaklasanOtobusList(context.Background(), 123)
 	if err != nil {
