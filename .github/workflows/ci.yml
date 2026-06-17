@@ -1,0 +1,48 @@
+name: Go CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: [ '1.21', '1.22', '1.23' ]
+
+    steps:
+    - name: Checkout Source Code
+      uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ matrix.go-version }}
+        cache: true
+
+    - name: Install Dependencies
+      run: go mod download
+
+    - name: Verify Formatting (gofmt)
+      run: |
+        if [ -n "$(gofmt -l .)" ]; then
+          echo "Format error: The following files are not formatted correctly:"
+          gofmt -l .
+          exit 1
+        fi
+
+    - name: Run go vet
+      run: go vet ./...
+
+    - name: Run Tests (Short Mode)
+      # We use -short to skip live API endpoint tests which might fail due to external server timeouts
+      run: go test -v -short ./...
+
+    - name: Build Examples
+      # Ensures that our example code always compiles successfully
+      run: |
+        cd examples/temel_kullanim
+        go build -v .
