@@ -1,0 +1,67 @@
+package endpoints
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/AtaCanYmc/izmir-open-data-go/client"
+	"github.com/AtaCanYmc/izmir-open-data-go/core"
+)
+
+type VapurSeferSaati struct {
+	KalkisSaati *string `json:"KalkisSaati"`
+	VarisSaati  *string `json:"VarisSaati"`
+}
+
+type VapurSeferSatiri struct {
+	SeferSaatleri []VapurSeferSaati `json:"seferSaatleri"`
+	IptalMi       bool              `json:"IptalMi"`
+	IptalAciklama string            `json:"IptalAciklama"`
+	Aciklama      string            `json:"Aciklama"`
+}
+
+type VapurHatti struct {
+	HatAdi         string             `json:"hatAdi"`
+	Iskeleler      []string           `json:"iskeleler"`
+	SeferSatirlari []VapurSeferSatiri `json:"seferSatirlari"`
+}
+
+type VapurIskele struct {
+	IskeleId               int     `json:"IskeleId"`
+	Adi                    string  `json:"Adi"`
+	Enlem                  float64 `json:"Enlem"`
+	Boylam                 float64 `json:"Boylam"`
+	AktifMi                bool    `json:"AktifMi"`
+	ArabaliVapurIskelesiMi bool    `json:"ArabaliVapurIskelesiMi"`
+}
+
+type VapurEndpoint struct {
+	Client *client.Client
+}
+
+func NewVapurEndpoint(client *client.Client) *VapurEndpoint {
+	return &VapurEndpoint{Client: client}
+}
+
+func (e *VapurEndpoint) GetHareketSaatleri(ctx context.Context, kalkis, varis string, gunTipi int, detay int) (interface{}, error) {
+	path := fmt.Sprintf("izdeniz/vapursaatleri/%s/%s/%d/%d", kalkis, varis, gunTipi, detay)
+	return client.Get[interface{}](ctx, e.Client, path)
+}
+
+func (e *VapurEndpoint) GetCalismaGunleri(ctx context.Context) (interface{}, error) {
+	return client.Get[interface{}](ctx, e.Client, "izdeniz/gunler")
+}
+
+func (e *VapurEndpoint) GetHareketSaatleriByHat(ctx context.Context, iskeleId string, gunId int) ([]VapurHatti, error) {
+	path := fmt.Sprintf("izdeniz/iskelesefersaatleri/%s/%d", iskeleId, gunId)
+	return client.Get[[]VapurHatti](ctx, e.Client, path)
+}
+
+func (e *VapurEndpoint) GetIskeleList(ctx context.Context) ([]VapurIskele, error) {
+	return client.Get[[]VapurIskele](ctx, e.Client, "izdeniz/iskeleler")
+}
+
+func (e *VapurEndpoint) GetDetayList(ctx context.Context) ([]map[string]string, error) {
+	url := "https://acikveri.bizizmir.com/dataset/87b38b23-4f73-4650-9d96-c72ad6ee73e3/resource/e6d7425a-694c-4f39-b452-4aade132635c/download/vapurdetay.csv"
+	return client.GetCSV(ctx, e.Client, url, ';')
+}

@@ -1,0 +1,50 @@
+package izmiropendata_test
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/AtaCanYmc/izmir-open-data-go/core"
+	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
+)
+
+func Example() {
+	// 1. Initialize the client
+	client := core.NewClient()
+
+	// 2. Initialize endpoints
+	eshot := endpoints.NewEshotEndpoint(client)
+	cografi := endpoints.NewCografiEndpoint(client)
+	izsu := endpoints.NewIzsuEndpoint(client)
+
+	ctx := context.Background()
+
+	// Example: ESHOT Approaching Buses
+	buses, err := eshot.GetDuragaYaklasanOtobusList(ctx, 123)
+	if err != nil {
+		log.Printf("Error fetching buses: %v\n", err)
+	} else {
+		for _, b := range buses {
+			fmt.Printf("Bus %s (%d) is %d stops away.\n", b.HatAdi, b.HatNumarasi, b.KalanDurakSayisi)
+		}
+	}
+
+	// Example: Geographic Places (Islands and Peninsulas)
+	islands, err := cografi.GetAdaYarimadaList(ctx)
+	if err != nil {
+		log.Printf("Error fetching islands: %v\n", err)
+	} else {
+		fmt.Printf("Found %d records.\n", islands.KayitSayisi)
+	}
+
+	// Example: IZSU Dam Status
+	dams, err := izsu.GetBarajDolulukOranlari(ctx)
+	if err != nil {
+		log.Printf("Error fetching dam statuses: %v\n", err)
+	} else {
+		for _, d := range dams {
+			fmt.Printf("Dam %s is at %.2f%% capacity.\n", d.BarajKuyuAdi, d.DolulukOrani)
+		}
+	}
+}

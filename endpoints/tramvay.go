@@ -1,0 +1,115 @@
+package endpoints
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/AtaCanYmc/izmir-open-data-go/client"
+	"github.com/AtaCanYmc/izmir-open-data-go/core"
+)
+
+type TramvayHatti struct {
+	HatId        int    `json:"HatId"`
+	Adi          string `json:"Adi"`
+	Aciklama     string `json:"Aciklama"`
+	HatBaslangic string `json:"HatBaslangic"`
+	HatBitis     string `json:"HatBitis"`
+}
+
+type TramvayIstasyonu struct {
+	IstasyonId int     `json:"IstasyonId"`
+	Adi        string  `json:"Adi"`
+	Enlem      float64 `json:"Enlem"`
+	Boylam     float64 `json:"Boylam"`
+}
+
+type TramvaySeferSikligi struct {
+	Sira           int    `json:"Sira"`
+	BaslangicSaati string `json:"BaslangicSaati"`
+	BitisSaati     string `json:"BitisSaati"`
+	Aralik         int    `json:"Aralik"`
+	TarifeId       int    `json:"TarifeId"`
+	SeferId        int    `json:"SeferId"`
+}
+
+type TramvaySefer struct {
+	BaslangicSaati string `json:"BaslangicSaati"`
+	BitisSaati     string `json:"BitisSaati"`
+	Aralik         int    `json:"Aralik"`
+}
+
+type TramvayPlanlananiSefer struct {
+	Yil                              int
+	Ay                               int
+	IzmirMetrosu                     int
+	KarsiyakaTramvayiVeCigliTramvayi int
+	KonakTramvayi                    int
+}
+
+type TramvayDurakMesafesi struct {
+	IstasyonId     string
+	IstasyonAdi    string
+	IstasyonSirasi string
+	Mesafe         string
+}
+
+type TramvayEndpoint struct {
+	Client *client.Client
+}
+
+func NewTramvayEndpoint(client *client.Client) *TramvayEndpoint {
+	return &TramvayEndpoint{Client: client}
+}
+
+func (e *TramvayEndpoint) GetHatList(ctx context.Context) ([]TramvayHatti, error) {
+	return client.Get[[]TramvayHatti](ctx, e.Client, "tramvay/hatlar")
+}
+
+func (e *TramvayEndpoint) GetSeferList(ctx context.Context) ([]TramvaySefer, error) {
+	return client.Get[[]TramvaySefer](ctx, e.Client, "tramvay/seferler")
+}
+
+func (e *TramvayEndpoint) GetIstasyonList(ctx context.Context, seferId int) ([]TramvayIstasyonu, error) {
+	path := fmt.Sprintf("tramvay/istasyonlar/%d", seferId)
+	return client.Get[[]TramvayIstasyonu](ctx, e.Client, path)
+}
+
+func (e *TramvayEndpoint) GetSeferSiklikList(ctx context.Context, seferId int) ([]TramvaySeferSikligi, error) {
+	path := fmt.Sprintf("tramvay/seferler/%d", seferId)
+	return client.Get[[]TramvaySeferSikligi](ctx, e.Client, path)
+}
+
+func (e *TramvayEndpoint) GetPlanlananiSeferSayilari(ctx context.Context) ([]map[string]string, error) {
+	url := "https://acikveri.bizizmir.com/dataset/ace45290-413e-4786-82e4-d23fd56591b1/resource/2fc4d0cf-9628-43b7-95d3-df5742a95f02/download/planlanan_sefer_sayilari.csv"
+	return client.GetCSV(ctx, e.Client, url, ';')
+}
+
+func (e *TramvayEndpoint) GetDurakMesafeleri(ctx context.Context, hat string) ([]TramvayDurakMesafesi, error) {
+	urls := map[string]string{
+		"karsiyaka": "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/45d03ae3-f928-441f-bed3-e26c5edd9f42/download/tramvay-karsiyaka-durak-mesafeleri.csv",
+		"konak-sag": "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/32930780-fd3a-4b9d-a1b5-a299440a1d6c/download/tramvay-konak-durak-mesafeleri-sag.csv",
+		"konak-sol": "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/33480acc-873b-43e5-aa3d-2bd6d5fb2134/download/tramvay-konak-durak-mesafeleri-sol.csv",
+		"cigili":    "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/b29426e4-39ae-4b89-8bbd-be6104161fb7/download/tramvay-cigili-durak-mesafeleri.csv",
+	}
+
+	url, ok := urls[hat]
+	if !ok {
+		return nil, fmt.Errorf("invalid hat type")
+	}
+
+	records, err := client.GetCSV(ctx, e.Client, url, ';')
+	if err != nil {
+		return nil, err
+	}
+
+	var results []TramvayDurakMesafesi
+	for _, rec := range records {
+		results = append(results, TramvayDurakMesafesi{
+			IstasyonId:     rec["ISTASYON_ID"],
+			IstasyonAdi:    rec["ISTASYON_ADI"],
+			IstasyonSirasi: rec["ISTASYON_SIRASI"],
+			Mesafe:         rec["MESAFE"],
+		})
+	}
+	return results, nil
+}
