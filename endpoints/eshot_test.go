@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/AtaCanYmc/izmir-open-data-go/client"
 	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 

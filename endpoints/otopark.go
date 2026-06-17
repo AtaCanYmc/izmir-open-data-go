@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // OccupancyTotal represents total parking capacity and occupancy.

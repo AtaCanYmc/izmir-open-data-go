@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // IzbanUcretDetay represents IZBAN fare details.

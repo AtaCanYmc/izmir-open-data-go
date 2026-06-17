@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // IzmirEtkinlik represents an event in Izmir.

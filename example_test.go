@@ -1,22 +1,22 @@
-package izmiropendata_test
+package izmir_test
 
 import (
 	"context"
 	"fmt"
 	"log"
 
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
+	"github.com/AtaCanYmc/izmir-open-data-go/client"
 	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
 )
 
 func Example() {
 	// 1. Initialize the client
-	client := core.NewClient()
+	client_inst := client.NewClient()
 
 	// 2. Initialize endpoints
-	eshot := endpoints.NewEshotEndpoint(client)
-	cografi := endpoints.NewCografiEndpoint(client)
-	izsu := endpoints.NewIzsuEndpoint(client)
+	eshot := endpoints.NewEshotEndpoint(client_inst)
+	cografi := endpoints.NewCografiEndpoint(client_inst)
+	izsu := endpoints.NewIzsuEndpoint(client_inst)
 
 	ctx := context.Background()
 

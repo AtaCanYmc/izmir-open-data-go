@@ -5,7 +5,6 @@ import (
 	"strconv"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // TrafikKamerasi represents a traffic camera location.

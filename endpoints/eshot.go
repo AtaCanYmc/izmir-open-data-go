@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"strings"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 	"github.com/AtaCanYmc/izmir-open-data-go/core"

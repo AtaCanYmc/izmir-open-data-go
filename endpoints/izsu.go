@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // SuUretimi represents water production distribution.
