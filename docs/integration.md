@@ -122,7 +122,7 @@ func TestEczaneGetList(t *testing.T) {
 
 ## Yanıt ve hata yönetimi
 
-Endpoint metotları yanıt verisini ve `error` döndürür. HTTP durum kodu 400 veya üzerindeyse `client.Get`, `client.GetCKAN` ve `client.GetCSV`, `*core.APIError` döndürür. CKAN yanıtında `success` alanı `false` ise `*core.CKANError` döner. Uygulama kodunda her çağrının hatasını kontrol edin.
+Endpoint metotları yanıt verisini ve `error` döndürür. HTTP durum kodu 400 veya üzerindeyse `client.Get`, `client.GetCKAN`, `client.GetCSV` ve `client.StreamCSV`, `*core.APIError` döndürür. CSV metotlarında bozuk bir değer veya başlıkta bulunmayan bir sütun, satır ve sütun adıyla hata döndürür; değer sessizce sıfıra çevrilmez. CKAN yanıtında `success` alanı `false` ise `*core.CKANError` döner. Uygulama kodunda her çağrının hatasını kontrol edin.
 
 `*core.APIError` şu alanları taşır:
 
@@ -157,3 +157,21 @@ iz := izmir.New(client.WithRetry(client.RetryPolicy{
 - `http.Client.Timeout` her denemeye ayrı uygulanır. Toplam süreyi sınırlamak için `context.WithTimeout` kullanın.
 
 Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. Sınırı aşan yanıtlar `client.ErrResponseTooLarge` hatasıyla sonuçlanır. Varsayılan değer sıfırdır ve sınır uygulanmaz.
+
+## Büyük CSV dosyalarını akışla okuma
+
+Bazı CSV kaynakları büyüktür. Örneğin ESHOT hat güzergahları dosyası yaklaşık 13 MB'tır ve 570.000 satır içerir. `Eshot.AllHatGuzergahlari` ve `Eshot.AllHareketSaatleri`, satırları dosyanın tamamını belleğe almadan tek tek verir:
+
+```go
+for nokta, err := range izmirClient.Eshot.AllHatGuzergahlari(ctx) {
+	if err != nil {
+		return err
+	}
+	if nokta.HatNo == 5 {
+		// ...
+	}
+}
+```
+
+Döngüden erken çıkmak indirmeyi kapatır. İlk hata bir kez döner ve döngüyü bitirir. Diğer CSV kaynakları için `client.StreamCSV` satırları başlığa göre anahtarlanmış `map[string]string` olarak verir.
+

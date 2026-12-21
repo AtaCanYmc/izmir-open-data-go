@@ -88,8 +88,10 @@ Kullanım: `izmirClient.Eshot.<MethodName>(ctx)`
 
 - `GetHatlar`
 - `GetHareketSaatleri`
+- `AllHareketSaatleri` (akış)
 - `GetDuraklar`
 - `GetHatGuzergahlari`
+- `AllHatGuzergahlari` (akış)
 - `GetBaglantiHatlari`
 - `GetDuragaYaklasanOtobusList`
 - `GetHattinYaklasanOtobusleri`

@@ -162,3 +162,61 @@ func newJSONTestClient(t *testing.T, wantPath, body string) *client.Client {
 	c.BaseURL = srv.URL + "/"
 	return c
 }
+
+func TestCSV_MissingColumnReported(t *testing.T) {
+	// A file read with the wrong delimiter has one long header column.
+	c := csvClient(csvTransport{eshotDuraklarCSV: "DURAK_ID,DURAK_ADI,ENLEM,BOYLAM,DURAKTAN_GECEN_HATLAR\n1,A,38,27,5\n"})
+	_, err := NewEshotEndpoint(c).GetDuraklar(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "column DURAK_ID missing from header") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestEshot_AllHatGuzergahlari(t *testing.T) {
+	c := csvClient(csvTransport{eshotHatGuzergahCSV: "HAT_NO;YON;BOYLAM;ENLEM\n5;1;26.99;38.39\n5;2;27.01;38.40\n6;1;x;38.39\n"})
+	e := NewEshotEndpoint(c)
+
+	var got []EshotHatGuzergah
+	for p, err := range e.AllHatGuzergahlari(context.Background()) {
+		if err != nil {
+			break
+		}
+		got = append(got, p)
+		if len(got) == 1 {
+			break
+		}
+	}
+	if len(got) != 1 || got[0].Yon != 1 {
+		t.Errorf("early stop got %+v", got)
+	}
+
+	var n int
+	var last error
+	for _, err := range e.AllHatGuzergahlari(context.Background()) {
+		if err != nil {
+			last = err
+			continue
+		}
+		n++
+	}
+	if n != 2 || last == nil || !strings.Contains(last.Error(), "row 3: column BOYLAM") {
+		t.Errorf("n=%d err=%v", n, last)
+	}
+}
+
+func TestCommaDelimitedSources(t *testing.T) {
+	const hava = "https://acikveri.bizizmir.com/dataset/3712094a-ded4-40cf-ac94-2102eeb73cbc/resource/7b0edbda-350a-4240-b2c5-a4deb1b4bdfc/download/hava-kalitesi-olcum-istasyonlari.csv"
+	const cigli = "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/b29426e4-39ae-4b89-8bbd-be6104161fb7/download/tramvay-cigili-durak-mesafeleri.csv"
+	c := csvClient(csvTransport{
+		hava:  "\uFEFF_id,BOLGE,ILCE,ISTASYON_ADI,ENLEM,BOYLAM\n1,6,ÇİĞLİ,ÇİĞLİ,38.498056,27.067778\n",
+		cigli: "\"ISTASYON_ID\",\"ISTASYON_ADI\",\"ISTASYON_SIRASI\",\"MESAFE\"\n\"2\",\"SEMRA AKSU\",\"2\",\"880\"\n",
+	})
+	h, err := NewIklimEndpoint(c).GetHavaKalitesiIstasyonlari(context.Background())
+	if err != nil || len(h) != 1 || h[0].Ilce != "ÇİĞLİ" || h[0].Boylam != "27.067778" {
+		t.Errorf("hava = %+v, %v", h, err)
+	}
+	m, err := NewTramvayEndpoint(c).GetDurakMesafeleri(context.Background(), "cigili")
+	if err != nil || len(m) != 1 || m[0].IstasyonAdi != "SEMRA AKSU" || m[0].Mesafe != "880" {
+		t.Errorf("cigili = %+v, %v", m, err)
+	}
+}

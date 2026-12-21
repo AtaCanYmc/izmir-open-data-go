@@ -52,20 +52,14 @@ func (e *IklimEndpoint) GetGunlukHavaKalitesiOlcumleri(ctx context.Context, tari
 // GetHavaKalitesiIstasyonlari fetches air quality monitoring stations (CSV).
 func (e *IklimEndpoint) GetHavaKalitesiIstasyonlari(ctx context.Context) ([]HavaKalitesiIstasyonu, error) {
 	url := "https://acikveri.bizizmir.com/dataset/3712094a-ded4-40cf-ac94-2102eeb73cbc/resource/7b0edbda-350a-4240-b2c5-a4deb1b4bdfc/download/hava-kalitesi-olcum-istasyonlari.csv"
-	records, err := client.GetCSV(ctx, e.Client, url, ';')
-	if err != nil {
-		return nil, err
-	}
-
-	var results []HavaKalitesiIstasyonu
-	for _, rec := range records {
-		results = append(results, HavaKalitesiIstasyonu{
-			Bolge:       rec["BOLGE"],
-			Ilce:        rec["ILCE"],
-			IstasyonAdi: rec["ISTASYON_ADI"],
-			Enlem:       rec["ENLEM"],
-			Boylam:      rec["BOYLAM"],
-		})
-	}
-	return results, nil
+	// The source file is comma-delimited, unlike most İzmir CSV files.
+	return fetchCSV(ctx, e.Client, url, ',', func(r *csvRow) HavaKalitesiIstasyonu {
+		return HavaKalitesiIstasyonu{
+			Bolge:       r.str("BOLGE"),
+			Ilce:        r.str("ILCE"),
+			IstasyonAdi: r.str("ISTASYON_ADI"),
+			Enlem:       r.str("ENLEM"),
+			Boylam:      r.str("BOYLAM"),
+		}
+	})
 }

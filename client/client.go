@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"encoding/csv"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -260,51 +259,6 @@ func GetOpenData[T any](ctx context.Context, c *Client, path string, params map[
 		return target, fmt.Errorf("failed to decode Open Data response: %w", err)
 	}
 	return target, nil
-}
-
-// GetCSV fetches a CSV file and returns the parsed rows as slices of strings.
-// Note: A more robust implementation would use reflection or gocsv to parse directly to structs.
-func GetCSV(ctx context.Context, c *Client, reqURL string, delimiter rune) ([]map[string]string, error) {
-	resp, err := c.do(ctx, reqURL, false)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	reader := csv.NewReader(resp.Body)
-	reader.Comma = delimiter
-	reader.LazyQuotes = true
-
-	records, err := reader.ReadAll()
-	if err != nil {
-		if err == io.EOF {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("failed to parse CSV: %w", err)
-	}
-
-	if len(records) == 0 {
-		return []map[string]string{}, nil
-	}
-
-	headers := records[0]
-	// Clean headers
-	for i, h := range headers {
-		headers[i] = strings.Trim(strings.TrimSpace(h), "\"")
-	}
-
-	var results []map[string]string
-	for _, row := range records[1:] {
-		m := make(map[string]string)
-		for i, v := range row {
-			if i < len(headers) {
-				m[headers[i]] = strings.Trim(strings.TrimSpace(v), "\"")
-			}
-		}
-		results = append(results, m)
-	}
-
-	return results, nil
 }
 
 // maxErrorBody is how much of an error response body APIError keeps.
