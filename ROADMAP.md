@@ -35,11 +35,10 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - Mavi bayraklı plajların eklenmesi (`Plaj.GetMaviBayrakliPlajlarList`).
 - Bağımsız `cmd/` modülünde `izmir` CLI (`get`, `search`, `inspect`, `datastore`, `stats`, `health`, `completion`; `table`, `json`, `ndjson`, `csv`), `izmir-mcp` sunucusu (STDIO ve Streamable HTTP, salt okunur araçlar, yanıt boyutu sınırı) ve GoReleaser + Homebrew yapılandırması.
 - Belgelerin ve yönetişim dosyalarının yenilenmesi (`README.md`, `README.en.md`, `cmd/README.md`, `docs/CLI.md`, `docs/MCP.md`, paket `doc.go` dosyaları, GitHub Issue/PR şablonları, `.editorconfig`, `.gitattributes`).
+- API uyumluluk kontrolü (`apidiff.yml`), zamanlanmış canlı API testleri (`live-tests.yml`), CI kapsam çıktısı ve `cmd/` doğrulaması, `well-document-gate.yml` iş akışının commit SHA'sına sabitlenmesi.
+- Hedefli fuzz testleri (`FuzzParseRetryAfter`, `FuzzStreamCSV`) ve tekrarlanabilir CSV/CKAN performans ölçümleri (`BenchmarkStreamCSV`, `BenchmarkGetCSV`, `BenchmarkAllDatastoreRecords`).
 
 ## Öncelik 2 ve sonrası
 
 - Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi, Tramvay planlanan sefer ve Vapur detay CSV modellerinin tiplenmesi.
-- API uyumluluğunun sürümler arasında `apidiff` veya `gorelease` ile otomatik kontrol edilmesi.
-- Tekrar eden otomatik birleştirme iş akışı başlangıç hatalarının araştırılması, belge iş akışının sabit bir commit'e bağlanması ve zorunlu CI kontrollerinin gözden geçirilmesi.
-- Hedefli fuzz testleri, tekrarlanabilir CSV/CKAN performans ölçümleri, CI test kapsamı çıktıları ve isteğe bağlı zamanlanmış canlı API testleri.
 - Önbellek, GeoJSON dışa aktarımı gibi ek özellikler yalnızca kullanıcı talebi olursa ele alınır.

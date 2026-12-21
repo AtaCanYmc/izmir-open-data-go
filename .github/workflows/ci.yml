@@ -49,15 +49,25 @@ jobs:
     - name: Run go vet
       run: go vet ./...
 
-    - name: Run Tests (Short Mode, Race Detector)
+    - name: Run Tests (Short Mode, Race Detector, Coverage)
       # -short skips live API tests, which depend on external server availability.
-      run: go test -v -short -race ./...
+      run: |
+        go test -v -short -race -coverprofile=coverage.out ./...
+        go tool cover -func=coverage.out | tail -n 1
+
+    - name: Test and Build cmd Module
+      run: |
+        cd cmd
+        go vet ./...
+        go test -v -race ./...
+        go build -o /dev/null ./izmir
+        go build -o /dev/null ./izmir-mcp
 
     - name: Build Examples
       # Ensures that our example code always compiles successfully
       run: |
         cd examples/temel_kullanim
-        go build -v .
+        go build -v -o /dev/null .
 
   lint:
     runs-on: ubuntu-latest

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   governance:
-    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@2e662b2d707f6f38b9b08a63d77dd04da20211a4 # main
     with:
-      paths: "README.md docs"
-      tooling_ref: "main"
+      paths: "README.md README.en.md cmd/README.md docs"
+      tooling_ref: "2e662b2d707f6f38b9b08a63d77dd04da20211a4"
