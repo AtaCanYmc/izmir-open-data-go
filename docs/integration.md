@@ -176,3 +176,13 @@ for nokta, err := range izmirClient.Eshot.AllHatGuzergahlari(ctx) {
 Döngüden erken çıkmak indirmeyi kapatır. İlk hata bir kez döner ve döngüyü bitirir. Diğer CSV kaynakları için `client.StreamCSV(ctx, api.Client, url, delimiter)` satırları başlığa göre anahtarlanmış `map[string]string` olarak verir. `client.GetCSV` ise aynı satırları bir dilimde toplar.
 
 CSV okuyucu UTF-8 BOM işaretini başlıktan kaldırır, kısa satırlardaki eksik alanları boş metinle doldurur ve başlığı aşan alanları yok sayar. Ayraç kaynak dosyaya göre seçilmelidir. Çoğu dosya noktalı virgül (`';'`), hava kalitesi istasyonları, Metro durak mesafeleri ve Çiğli tramvay durak mesafeleri dosyaları virgül (`','`) kullanır.
+
+## CKAN sayfalama ve bellek kullanımı
+
+`SearchDatastore[T]` tek sayfa döndürür. `Limit` ve `Offset` değerleri negatif olamaz; sıfır limit portalın varsayılan boyutunu kullanır. Yanıtın `Total` alanı geçerli bir toplam içermelidir. Sunucu daha küçük sayfalar döndürebilir, bu nedenle `AllDatastoreRecords[T]` sonraki sayfanın ofsetini gerçekten dönen kayıt sayısı kadar artırır. Sonuç nesnesi `null` ise veya toplam, ofset ve limit bilgileri kayıtlarla tutarsızsa hata döner.
+
+Yineleyici sıfır limit için 100 kayıt ister ve varsayılan olarak `_id asc` sıralamasını kullanır. Özel sıralamaya benzersiz kayıt kimliği son ölçüt olarak eklenir. Örneğin `Sort: "ILCE desc"` ile sorgu `ILCE desc, _id asc` sıralamasını kullanır. Böylece değişmeyen bir veri tablosunda eşit değerli kayıtların sayfalar arasındaki sırası belirlenir. Sorgular veri tablosunun anlık görüntüsünü sabitlemediği için eşzamanlı ekleme, silme veya güncellemeler sayfalama sonucunu etkileyebilir.
+
+`context` iptal edildiğinde yineleyici, belleğe alınmış sayfanın sonraki kayıtlarını vermeden `context.Canceled` veya `context.DeadlineExceeded` hatasını döndürür. Döngüden erken çıkmak yeni sayfa isteğini engeller. Normal şekilde toplam sayıya ulaşılmışsa boş kayıt kümesi başarılıdır; henüz toplama ulaşılmamışken boş sayfa alınması hata olarak bildirilir.
+
+`AllDatastoreRecords[T]` yalnızca bir sayfayı bellekte tutar. Büyük tabloların tamamını JSON olarak alan `CKAN.DumpDatastore` ise tablonun tüm kayıtlarını ve alan bilgilerini bellekte saklar. Büyük veri kümelerinde sayfalı yineleyiciyi kullanın; isteğe bağlı yanıt boyutu sınırı her HTTP yanıtı için ayrı uygulanır.
