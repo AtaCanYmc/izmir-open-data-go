@@ -105,7 +105,49 @@ func (e *VapurEndpoint) GetIskeleList(ctx context.Context) ([]VapurIskele, error
 	return client.Get[[]VapurIskele](ctx, e.Client, "izdeniz/iskeleler")
 }
 
+// VapurDetay is a typed row from the ferry vessel details CSV (vapurdetay.csv).
+// Numeric-looking fields are strings because the upstream CSV uses "-" for N/A.
+type VapurDetay struct {
+	GemiAdi                     string
+	GemiTipi                    string
+	YolcuKapasitesi             string
+	AracKapasitesi              string
+	BisikletParkYeriKapasitesi  string
+	EngelliErisimineUygunluk    string
+	EngelliAsansoruSayisi       string
+	ErkekTuvaletiSayisi         string
+	KadinTuvaletiSayisi         string
+	EngelliTuvaletiSayisi       string
+	BebekBakimOdasiSayisi       string
+	BufeVeyaOtomat              string
+	EvcilHayvanTasimaKafesiSayi string
+	WizmirnetKablosuzInternet   string
+}
+
+const vapurDetayCSV = "https://acikveri.bizizmir.com/dataset/87b38b23-4f73-4650-9d96-c72ad6ee73e3/resource/e6d7425a-694c-4f39-b452-4aade132635c/download/vapurdetay.csv"
+
 func (e *VapurEndpoint) GetDetayList(ctx context.Context) ([]map[string]string, error) {
-	url := "https://acikveri.bizizmir.com/dataset/87b38b23-4f73-4650-9d96-c72ad6ee73e3/resource/e6d7425a-694c-4f39-b452-4aade132635c/download/vapurdetay.csv"
-	return client.GetCSV(ctx, e.Client, url, ';')
+	return client.GetCSV(ctx, e.Client, vapurDetayCSV, ';')
+}
+
+// GetDetayListTyped fetches detailed ferry vessel information (CSV) into typed VapurDetay structs.
+func (e *VapurEndpoint) GetDetayListTyped(ctx context.Context) ([]VapurDetay, error) {
+	return fetchCSV(ctx, e.Client, vapurDetayCSV, ';', func(r *csvRow) VapurDetay {
+		return VapurDetay{
+			GemiAdi:                     r.str("GEMI_ADI"),
+			GemiTipi:                    r.str("GEMI_TIPI"),
+			YolcuKapasitesi:             r.str("YOLCU_KAPASITESI"),
+			AracKapasitesi:              r.str("ARAC_KAPASITESI"),
+			BisikletParkYeriKapasitesi:  r.str("BISIKLET_PARK_YERI_KAPASITESI"),
+			EngelliErisimineUygunluk:    r.str("ENGELLI_ERISIMINE_UYGUNLUK"),
+			EngelliAsansoruSayisi:       r.str("ENGELLI_ASANSORU_SAYISI"),
+			ErkekTuvaletiSayisi:         r.str("ERKEK_TUVALETI_SAYISI"),
+			KadinTuvaletiSayisi:         r.str("KADIN_TUVALETI_SAYISI"),
+			EngelliTuvaletiSayisi:       r.str("ENGELLI_TUVALETI_SAYISI"),
+			BebekBakimOdasiSayisi:       r.str("BEBEK_BAKIM_ODASI_SAYISI"),
+			BufeVeyaOtomat:              r.str("BUFE_VEYA_OTOMAT"),
+			EvcilHayvanTasimaKafesiSayi: r.str("EVCIL_HAYVAN_TASIMA_KAFESI_SAYISI"),
+			WizmirnetKablosuzInternet:   r.str("WIZMIRNET_KABLOSUZ_INTERNET"),
+		}
+	})
 }

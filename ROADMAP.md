@@ -41,12 +41,12 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - `izmir` CLI için `markdown` ve `geojson` çıktı biçimleri ile `--where` ve `--select` filtreleme; `izmir-mcp` için alan-odaklı araçlar (`izmir_nobetci_eczaneler`, `izmir_yaklasan_otobusler`, `izmir_baraj_durumu`, `izmir_otopark_doluluk`); etiket tabanlı GoReleaser iş akışı (`release.yml`) ve `docs/CLIENT.md`.
 - `izmir browse` komutu ve `izmir-mcp` MCP Resources (`izmir://catalog/summary`, `izmir://baraj/durum`, `izmir://eczaneler/nobetci`).
 - `specs/api-contract.v1.json` sözleşme testlerinin tüm 35 servis grubunu kapsayacak şekilde genişletilmesi (`tests/contract_test.go`).
+- `Vapur.GetDetayListTyped` tipli CSV modeli (`VapurDetay`) ve [v0.3.0 geçiş notları](docs/migration-v0.3.0.md).
 
 ## Öncelik 1: Veri modeli ve tip güvenliği
 
 - Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi.
-- Tramvay planlanan sefer ve Vapur detay CSV modellerinin tiplenmesi.
-- `v0.3.0` sürümü öncesinde `apidiff` ile geriye dönük uyumluluk doğrulaması ve geçiş notları.
+- Tramvay planlanan sefer CSV modelinin tiplenmesi.
 
 ## Öncelik 2: İstemci ergonomisi ve gözlemlenebilirlik
 
