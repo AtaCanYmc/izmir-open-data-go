@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
@@ -111,5 +112,57 @@ func TestStreamCSV_EarlyStopClosesBody(t *testing.T) {
 	srv.Close() // waits for the handler to return
 	if w := written.Load(); w >= 100_000*1024 {
 		t.Errorf("server wrote the whole body (%d bytes) after an early stop", w)
+	}
+}
+
+func TestStreamCSV_ContextCanceledMidStream(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("A;B\n1;2\n"))
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+
+	c := NewClient(WithHTTPClient(srv.Client()))
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	var rows int
+	var gotErr error
+	for row, err := range StreamCSV(ctx, c, srv.URL+"/stream.csv", ';') {
+		if err != nil {
+			gotErr = err
+			break
+		}
+		if row["A"] != "1" || row["B"] != "2" {
+			t.Fatalf("unexpected row: %v", row)
+		}
+		rows++
+		cancel()
+	}
+	if rows != 1 {
+		t.Errorf("rows = %d, want 1", rows)
+	}
+	if !errors.Is(gotErr, context.Canceled) {
+		t.Errorf("err = %v, want context.Canceled", gotErr)
+	}
+}
+
+func TestGetCSV_SlowResponseContextDeadline(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+
+	c := NewClient(WithHTTPClient(srv.Client()))
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+
+	_, err := GetCSV(ctx, c, srv.URL+"/slow.csv", ';')
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("err = %v, want context.DeadlineExceeded", err)
 	}
 }

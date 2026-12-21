@@ -212,16 +212,33 @@ type openDataEnvelope struct {
 // "AcikVeriIzsuApi/DamWaterStatus"; query values go in params and are sent
 // sorted by key, with empty values left out.
 //
-// A response whose envelope says "ok": false is returned as *core.APIError
-// with its errorMessage, and with its statusCode when that is 400-599
-// (otherwise 502).
-func GetOpenData[T any](ctx context.Context, c *Client, path string, params map[string]string) (T, error) {
-	var target T
+// GetOpenDataBytes performs a GET request to the Open Data API and returns the
+// raw response body and Content-Type header.
+func GetOpenDataBytes(ctx context.Context, c *Client, path string, params map[string]string) ([]byte, string, error) {
+	reqURL, err := buildOpenDataURL(c.OpenDataBaseURL, path, params)
+	if err != nil {
+		return nil, "", err
+	}
+
+	resp, err := c.do(ctx, reqURL, false)
+	if err != nil {
+		return nil, "", err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, "", fmt.Errorf("failed to read Open Data response: %w", err)
+	}
+	return body, resp.Header.Get("Content-Type"), nil
+}
+
+func buildOpenDataURL(baseURL, path string, params map[string]string) (string, error) {
 	path = strings.TrimLeft(path, "/")
 	if path == "" || strings.Contains(path, "..") || strings.ContainsAny(path, "?#\\") || strings.Contains(path, "://") {
-		return target, fmt.Errorf("client: invalid Open Data path %q", path)
+		return "", fmt.Errorf("client: invalid Open Data path %q", path)
 	}
-	reqURL := strings.TrimRight(c.OpenDataBaseURL, "/") + "/" + path
+	reqURL := strings.TrimRight(baseURL, "/") + "/" + path
 	q := url.Values{}
 	for k, v := range params {
 		if v != "" {
@@ -231,16 +248,22 @@ func GetOpenData[T any](ctx context.Context, c *Client, path string, params map[
 	if len(q) > 0 {
 		reqURL += "?" + q.Encode()
 	}
+	return reqURL, nil
+}
 
-	resp, err := c.do(ctx, reqURL, false)
+// GetOpenData performs a GET request to the Open Data API and decodes JSON into T.
+// A response whose envelope says "ok": false is returned as *core.APIError
+// with its errorMessage, and with its statusCode when that is 400-599
+// (otherwise 502).
+func GetOpenData[T any](ctx context.Context, c *Client, path string, params map[string]string) (T, error) {
+	var target T
+	reqURL, err := buildOpenDataURL(c.OpenDataBaseURL, path, params)
 	if err != nil {
 		return target, err
 	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
+	body, _, err := GetOpenDataBytes(ctx, c, path, params)
 	if err != nil {
-		return target, fmt.Errorf("failed to read Open Data response: %w", err)
+		return target, err
 	}
 
 	var env openDataEnvelope
