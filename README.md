@@ -111,6 +111,7 @@ make ci
 - [Entegrasyon rehberi](docs/integration.md)
 - [Endpoint kataloğu](docs/endpoints.md)
 - [Örnek uygulama](docs/examples.md)
+- [v0.2.0 geçiş notları](docs/migration-v0.2.0.md)
 
 ## Lisans
 

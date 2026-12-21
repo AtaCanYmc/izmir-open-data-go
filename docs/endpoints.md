@@ -358,9 +358,15 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 - `GetHareketSaatleri(ctx, kalkis, varis string, gunTipi int, detay int)`
 - `GetCalismaGunleri(ctx)`
-- `GetHareketSaatleriByHat(ctx, iskeleId string, gunId int)`
+- `GetHareketSaatleriByHat(ctx, iskeleId string, gunId int)` → `*GunlukVapurPlani`
 - `GetIskeleList(ctx)`
 - `GetDetayList(ctx)`
+
+`GetHareketSaatleriByHat`, belirtilen iskelenin günlük hareket planını
+`GunID`, `IskeleID` ve `Seferler` alanlarıyla döndürür. Her sefer kalkış
+saatini, varış iskelelerini ve varsa iptal bilgisini içerir. İptal alanları
+(`IptalMi`, `IptalAciklama`) boş olabilir. Dönüş tipi v0.2.0'da değişmiştir.
+Ayrıntılar için [geçiş notlarına](migration-v0.2.0.md#vapur-iskele-seferleri) bakın.
 
 ## Wizmirnet
 
