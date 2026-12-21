@@ -286,14 +286,22 @@ func (c *Client) do(ctx context.Context, reqURL string, withAuth bool) (*http.Re
 		}
 		delay, ok := c.Retry.next(ctx, attempt, err)
 		if !ok {
+			if ctxErr := ctx.Err(); ctxErr != nil && !errors.Is(err, ctxErr) {
+				return nil, errors.Join(err, ctxErr)
+			}
 			return nil, err
 		}
 		sleep := c.sleep
 		if sleep == nil {
 			sleep = sleepCtx
 		}
-		if serr := sleep(ctx, delay); serr != nil {
-			return nil, err
+		waitErr := sleep(ctx, delay)
+		if waitErr == nil {
+			// The timer and context may become ready at the same time.
+			waitErr = ctx.Err()
+		}
+		if waitErr != nil {
+			return nil, errors.Join(err, waitErr)
 		}
 	}
 }
