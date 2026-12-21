@@ -31,6 +31,28 @@ type VapurHatti struct {
 	SeferSatirlari []VapurSeferSatiri `json:"seferSatirlari"`
 }
 
+// VapurVarisYeri is a destination pier on a ferry departure.
+type VapurVarisYeri struct {
+	IskeleAdi string `json:"iskeleAdi"`
+}
+
+// DetayliVapurSeferi is one departure from a pier.
+type DetayliVapurSeferi struct {
+	ArabaliVapurSeferi bool             `json:"arabaliVapurSeferi"`
+	KalkisSaati        string           `json:"KalkisSaati"`
+	VarisYerleri       []VapurVarisYeri `json:"VarisYerleri"`
+	Aciklama           string           `json:"Aciklama"`
+	IptalMi            *bool            `json:"IptalMi"`
+	IptalAciklama      *string          `json:"IptalAciklama"`
+}
+
+// GunlukVapurPlani holds the departures from one pier for a timetable day.
+type GunlukVapurPlani struct {
+	GunID    int                  `json:"gunId"`
+	IskeleID int                  `json:"iskeleId"`
+	Seferler []DetayliVapurSeferi `json:"seferler"`
+}
+
 type VapurIskele struct {
 	IskeleId               int     `json:"IskeleId"`
 	Adi                    string  `json:"Adi"`
@@ -68,13 +90,15 @@ func (e *VapurEndpoint) GetCalismaGunleri(ctx context.Context) ([]VapurGun, erro
 	return client.Get[[]VapurGun](ctx, e.Client, "izdeniz/gunler")
 }
 
-func (e *VapurEndpoint) GetHareketSaatleriByHat(ctx context.Context, iskeleId string, gunId int) ([]VapurHatti, error) {
+// GetHareketSaatleriByHat fetches a pier's daily departure plan.
+// Use GetCalismaGunleri to obtain the day ID.
+func (e *VapurEndpoint) GetHareketSaatleriByHat(ctx context.Context, iskeleId string, gunId int) (*GunlukVapurPlani, error) {
 	id, err := client.PathSegment(iskeleId)
 	if err != nil {
 		return nil, err
 	}
 	path := fmt.Sprintf("izdeniz/iskelesefersaatleri/%s/%d", id, gunId)
-	return client.Get[[]VapurHatti](ctx, e.Client, path)
+	return client.Get[*GunlukVapurPlani](ctx, e.Client, path)
 }
 
 func (e *VapurEndpoint) GetIskeleList(ctx context.Context) ([]VapurIskele, error) {

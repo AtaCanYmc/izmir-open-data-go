@@ -331,6 +331,22 @@ func TestLiveEndpoints(t *testing.T) {
 		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
 	})
 
+	t.Run("Vapur - GetHareketSaatleriByHat", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		plan, err := izmirClient.Vapur.GetHareketSaatleriByHat(ctx, "1", 1)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		if plan == nil || plan.GunID != 1 || plan.IskeleID != 1 || len(plan.Seferler) == 0 {
+			t.Fatalf("unexpected pier timetable: %+v", plan)
+		}
+		if plan.Seferler[0].KalkisSaati == "" || len(plan.Seferler[0].VarisYerleri) == 0 {
+			t.Errorf("incomplete departure: %+v", plan.Seferler[0])
+		}
+		t.Logf("Success! Fetched %d ferry departures.", len(plan.Seferler))
+	})
+
 	t.Run("Wizmirnet - GetList", func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
