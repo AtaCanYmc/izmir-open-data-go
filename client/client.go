@@ -73,7 +73,7 @@ func Get[T any](ctx context.Context, c *Client, path string) (T, error) {
 		return target, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	req.Header.Set("User-Agent", "izmir-open-data-go/" + Version)
+	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
 	if c.APIKey != "" {
 		req.Header.Set("Authorization", "Bearer "+c.APIKey)
 	}
@@ -127,7 +127,7 @@ func GetCKAN[T any](ctx context.Context, c *Client, action string, params map[st
 	if err != nil {
 		return target, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("User-Agent", "izmir-open-data-go/" + Version)
+	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
@@ -167,7 +167,7 @@ func GetCSV(ctx context.Context, c *Client, reqURL string, delimiter rune) ([]ma
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
 
-	req.Header.Set("User-Agent", "izmir-open-data-go/" + Version)
+	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
 
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
