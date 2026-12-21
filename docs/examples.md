@@ -86,3 +86,55 @@ func main() {
 	fmt.Printf("5 numaralı hat için %d güzergah noktası\n", sayi)
 }
 ```
+
+## Yüksek hacimli akışlarda eşzamanlı işleme
+
+`AllHatGuzergahlari` veya `endpoints.AllDatastoreRecords[T]` yineleyicilerini sabit boyutlu bir işçi havuzuyla birleştirerek bellek kullanımını sınırlı tutabilirsiniz:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/AtaCanYmc/izmir-open-data-go"
+	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
+)
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+
+	api := izmir.New()
+	jobs := make(chan endpoints.EshotHatGuzergah, 256)
+	var processed atomic.Int64
+
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range jobs {
+				processed.Add(1)
+			}
+		}()
+	}
+
+	for row, err := range api.Eshot.AllHatGuzergahlari(ctx) {
+		if err != nil {
+			close(jobs)
+			wg.Wait()
+			log.Fatal(err)
+		}
+		jobs <- row
+	}
+	close(jobs)
+	wg.Wait()
+	fmt.Printf("Toplam %d satır işlendi\n", processed.Load())
+}
+```

@@ -3,6 +3,8 @@ package endpoints
 import (
 	"context"
 	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
@@ -87,9 +89,81 @@ func (e *TramvayEndpoint) GetSeferSiklikList(ctx context.Context, seferId int) (
 	return client.Get[[]TramvaySeferSikligi](ctx, e.Client, path)
 }
 
+// TramvayPlanlananSefer is one monthly planned trip count row from
+// planlanan_sefer_sayilari.csv.
+type TramvayPlanlananSefer struct {
+	Yil                      int
+	Ay                       int
+	IzmirMetrosu             int
+	KarsiyakaVeCigliTramvayi int
+	KonakTramvayi            int
+}
+
+const tramvayPlanlananSeferCSV = "https://acikveri.bizizmir.com/dataset/ace45290-413e-4786-82e4-d23fd56591b1/resource/2fc4d0cf-9628-43b7-95d3-df5742a95f02/download/planlanan_sefer_sayilari.csv"
+
 func (e *TramvayEndpoint) GetPlanlananiSeferSayilari(ctx context.Context) ([]map[string]string, error) {
-	url := "https://acikveri.bizizmir.com/dataset/ace45290-413e-4786-82e4-d23fd56591b1/resource/2fc4d0cf-9628-43b7-95d3-df5742a95f02/download/planlanan_sefer_sayilari.csv"
-	return client.GetCSV(ctx, e.Client, url, ';')
+	return client.GetCSV(ctx, e.Client, tramvayPlanlananSeferCSV, ';')
+}
+
+// GetPlanlananSeferSayilariTyped fetches monthly planned trip counts (CSV) into
+// typed TramvayPlanlananSefer structs.
+func (e *TramvayEndpoint) GetPlanlananSeferSayilariTyped(ctx context.Context) ([]TramvayPlanlananSefer, error) {
+	rows, err := client.GetCSV(ctx, e.Client, tramvayPlanlananSeferCSV, ';')
+	if err != nil {
+		return nil, err
+	}
+	out := make([]TramvayPlanlananSefer, 0, len(rows))
+	parseCol := func(m map[string]string, col string, rowNum int) (int, error) {
+		v, ok := m[col]
+		if !ok {
+			return 0, fmt.Errorf("row %d: missing column %q", rowNum, col)
+		}
+		n, err := strconv.Atoi(strings.TrimSpace(v))
+		if err != nil {
+			return 0, fmt.Errorf("row %d column %q: %w", rowNum, col, err)
+		}
+		return n, nil
+	}
+	for i, m := range rows {
+		rowNum := i + 1
+		yil, err := parseCol(m, "YIL", rowNum)
+		if err != nil {
+			return nil, err
+		}
+		ay, err := parseCol(m, "AY", rowNum)
+		if err != nil {
+			return nil, err
+		}
+		metro, err := parseCol(m, "IZMIR_METROSU", rowNum)
+		if err != nil {
+			return nil, err
+		}
+		konak, err := parseCol(m, "KONAK_TRAMVAYI", rowNum)
+		if err != nil {
+			return nil, err
+		}
+		karsiyaka := 0
+		for k, v := range m {
+			if strings.HasPrefix(strings.ToUpper(k), "KARSIYAKA_TRAMVAYI") {
+				if strings.TrimSpace(v) != "" {
+					n, err := strconv.Atoi(strings.TrimSpace(v))
+					if err != nil {
+						return nil, fmt.Errorf("row %d column %q: %w", rowNum, k, err)
+					}
+					karsiyaka = n
+				}
+				break
+			}
+		}
+		out = append(out, TramvayPlanlananSefer{
+			Yil:                      yil,
+			Ay:                       ay,
+			IzmirMetrosu:             metro,
+			KarsiyakaVeCigliTramvayi: karsiyaka,
+			KonakTramvayi:            konak,
+		})
+	}
+	return out, nil
 }
 
 func (e *TramvayEndpoint) GetDurakMesafeleri(ctx context.Context, hat string) ([]TramvayDurakMesafesi, error) {

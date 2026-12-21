@@ -42,12 +42,8 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - `izmir browse` komutu ve `izmir-mcp` MCP Resources (`izmir://catalog/summary`, `izmir://baraj/durum`, `izmir://eczaneler/nobetci`).
 - `specs/api-contract.v1.json` sözleşme testlerinin tüm 35 servis grubunu kapsayacak şekilde genişletilmesi (`tests/contract_test.go`).
 - `Vapur.GetDetayListTyped` tipli CSV modeli (`VapurDetay`) ve [v0.3.0 geçiş notları](docs/migration-v0.3.0.md).
+- `Tramvay.GetPlanlananSeferSayilariTyped` tipli CSV modeli (`TramvayPlanlananSefer`) ve yüksek hacimli akışlar için eşzamanlı işçi havuzu örneği (`docs/examples.md`).
 
 ## Öncelik 1: Veri modeli ve tip güvenliği
 
 - Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi.
-- Tramvay planlanan sefer CSV modelinin tiplenmesi.
-
-## Öncelik 2: İstemci ergonomisi ve gözlemlenebilirlik
-
-- Yüksek hacimli CKAN ve CSV akışlarında eşzamanlı sayfa/satır işleme örnekleri ve bellek profili ölçümleri.
