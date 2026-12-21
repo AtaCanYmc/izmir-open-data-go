@@ -57,3 +57,15 @@ All tools are annotated with `ReadOnlyHint: true` and enforce `--max-bytes` on u
 | `ckan_search_datastore` | `resource_id`, `query`, `limit` (default 25, max 100), `offset` | Query rows from a CKAN datastore resource. |
 | `izmir_get_openapi` | `path` | Read-only GET to `openapi.izmir.bel.tr/api/<path>`. |
 | `izmir_get_opendata` | `path` | Read-only GET to `acikveriwapi.izmir.bel.tr/<path>`. |
+| `izmir_nobetci_eczaneler` | *(none)* | List currently on-duty pharmacies in İzmir. |
+| `izmir_yaklasan_otobusler` | `durak_id` | List ESHOT buses approaching a bus stop ID. |
+| `izmir_baraj_durumu` | *(none)* | Fetch latest İzmir dam water volume, level, and occupancy. |
+| `izmir_otopark_doluluk` | *(none)* | Fetch municipal car park capacities and live occupancy. |
+
+## MCP Resources
+
+| URI | MIME Type | Description |
+| :--- | :--- | :--- |
+| `izmir://catalog/summary` | `application/json` | CKAN package, organization, and tag counts. |
+| `izmir://baraj/durum` | `application/json` | Latest İzmir dam water status from İZSU. |
+| `izmir://eczaneler/nobetci` | `application/json` | Currently on-duty pharmacies across İzmir. |

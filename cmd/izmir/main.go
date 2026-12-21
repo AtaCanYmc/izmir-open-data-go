@@ -248,6 +248,46 @@ func newRootCmd() *cobra.Command {
 		},
 	}
 
-	root.AddCommand(getCmd, searchCmd, inspectCmd, datastoreCmd, statsCmd, healthCmd)
+	var browseLimit int
+	var browseOrg string
+	browseCmd := &cobra.Command{
+		Use:   "browse",
+		Short: "Browse CKAN datasets, optionally filtered by organization",
+		RunE: func(cmd *cobra.Command, args []string) error {
+			sdk, f, err := newSDK()
+			if err != nil {
+				return err
+			}
+			ctx, cancel := context.WithTimeout(cmd.Context(), timeout)
+			defer cancel()
+
+			fq := ""
+			if browseOrg != "" {
+				fq = "organization:" + browseOrg
+			}
+			res, err := sdk.CKAN.SearchPackages(ctx, endpoints.CKANPackageSearchOptions{
+				FQ:   fq,
+				Rows: browseLimit,
+				Sort: "metadata_modified desc",
+			})
+			if err != nil {
+				return err
+			}
+			type row struct {
+				Name      string `json:"name"`
+				Title     string `json:"title"`
+				Resources int    `json:"resources"`
+			}
+			rows := make([]row, len(res.Results))
+			for i, p := range res.Results {
+				rows[i] = row{Name: p.Name, Title: p.Title, Resources: len(p.Resources)}
+			}
+			return writeOut(cmd, f, rows)
+		},
+	}
+	browseCmd.Flags().IntVar(&browseLimit, "limit", 25, "Maximum datasets to list")
+	browseCmd.Flags().StringVar(&browseOrg, "org", "", "Filter by CKAN organization slug")
+
+	root.AddCommand(getCmd, searchCmd, browseCmd, inspectCmd, datastoreCmd, statsCmd, healthCmd)
 	return root
 }
