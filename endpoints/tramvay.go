@@ -22,19 +22,23 @@ type TramvayIstasyonu struct {
 	Boylam     float64 `json:"Boylam"`
 }
 
+// TramvaySeferSikligi is one service-frequency band of a tram line.
 type TramvaySeferSikligi struct {
 	Sira           int    `json:"Sira"`
 	BaslangicSaati string `json:"BaslangicSaati"`
 	BitisSaati     string `json:"BitisSaati"`
-	Aralik         int    `json:"Aralik"`
-	TarifeId       int    `json:"TarifeId"`
-	SeferId        int    `json:"SeferId"`
+	// Aralik is the headway in minutes. The API sends fractional values such as 7.5.
+	Aralik   float64 `json:"Aralik"`
+	TarifeId int     `json:"TarifeId"`
+	SeferId  int     `json:"SeferId"`
 }
 
+// TramvaySefer is one trip band returned by GetSeferList.
 type TramvaySefer struct {
 	BaslangicSaati string `json:"BaslangicSaati"`
 	BitisSaati     string `json:"BitisSaati"`
-	Aralik         int    `json:"Aralik"`
+	// Aralik is the headway in minutes and may be fractional.
+	Aralik float64 `json:"Aralik"`
 }
 
 type TramvayPlanlananiSefer struct {
