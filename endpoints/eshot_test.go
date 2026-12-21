@@ -10,15 +10,6 @@ import (
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
 
-// mockHTTPClient allows mocking an http.Client.
-type mockHTTPClient struct {
-	DoFunc func(req *http.Request) (*http.Response, error)
-}
-
-func (m *mockHTTPClient) Do(req *http.Request) (*http.Response, error) {
-	return m.DoFunc(req)
-}
-
 func TestEshotGetDuragaYaklasanOtobusList(t *testing.T) {
 	mockServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/api/iztek/duragayaklasanotobusler/123" {

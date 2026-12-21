@@ -8,13 +8,15 @@ TEST_FLAGS  ?= -v
 TEST_PATTERN ?=
 COVERAGE_FILE ?= coverage.out
 EXAMPLE_DIR ?= examples/temel_kullanim
+STATICCHECK ?= honnef.co/go/tools/cmd/staticcheck@v0.8.2
+GOVULNCHECK ?= golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
-.PHONY: help ci fmt fmt-check vet test test-short test-live test-race cover cover-html build-example run-example tidy clean
+.PHONY: help ci lint fmt fmt-check vet test test-short test-live test-race cover cover-html build-example run-example tidy clean
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-ci: fmt-check vet test-short build-example ## Run the full CI pipeline locally
+ci: fmt-check vet test-race build-example lint ## Run the full CI pipeline locally
 
 fmt: ## Format Go sources with gofmt
 	$(GOFMT) -w .
@@ -38,6 +40,10 @@ test-short: ## Run unit tests only (skips live API tests)
 
 test-live: ## Run live API tests only (requires network)
 	$(GO) test $(TEST_FLAGS) -run TestLiveEndpoints ./tests
+
+lint: ## Run staticcheck and govulncheck (versions match CI)
+	$(GO) run $(STATICCHECK) $(PKG)
+	$(GO) run $(GOVULNCHECK) $(PKG)
 
 test-race: ## Run unit tests with the race detector
 	$(GO) test $(TEST_FLAGS) -short -race $(PKG)
