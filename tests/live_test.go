@@ -88,6 +88,30 @@ func TestLiveEndpoints(t *testing.T) {
 		t.Logf("Success! Found %d events.", len(res))
 	})
 
+	t.Run("Etkinlikler - GetEtkinlikById", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		events, err := izmirClient.Etkinlikler.GetList(ctx)
+		if err != nil {
+			t.Fatalf("Live event list failed: %v", err)
+		}
+		if len(events) == 0 {
+			t.Skip("No current events to inspect")
+		}
+		event := events[0]
+		detail, err := izmirClient.Etkinlikler.GetEtkinlikById(ctx, event.Id)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		if detail == nil || detail.Adi == nil || *detail.Adi == "" {
+			t.Fatalf("no event detail returned for ID %d", event.Id)
+		}
+		if event.EtkinlikMerkezi != "" && (detail.EtkinlikMerkezi == nil || detail.EtkinlikMerkezi.Adi == "") {
+			t.Errorf("no venue details returned for event ID %d", event.Id)
+		}
+		t.Logf("Success! Fetched event %d with %d sessions.", event.Id, len(detail.SeansListesi))
+	})
+
 	t.Run("Afetler - GetAcilDurumToplanmaAlanlari", func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
