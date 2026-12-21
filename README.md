@@ -1,12 +1,10 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/AtaCanYmc/izmir-open-data-py/main/assets/logo.png" width="300" alt="Izmir Open Data Logo">
+  <img src="https://raw.githubusercontent.com/AtaCanYmc/izmir-open-data-py/main/assets/logo.png" width="300" alt="İzmir Open Data">
 </p>
 
-<h1 align="center">İzmir Open Data · Go İstemcisi</h1>
+<h1 align="center">İzmir Open Data Go İstemcisi</h1>
 
-<p align="center">
-  <i>İzmir Büyükşehir Belediyesi Açık Veri Portalı ve Open API servisleri için modern, Clean Architecture prensiplerine uygun, tip güvenli (Type-safe) Go istemcisi.</i>
-</p>
+<p align="center">İzmir Büyükşehir Belediyesi açık veri servislerine erişmek için Go istemci kütüphanesi.</p>
 
 <p align="center">
   <a href="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml">
@@ -18,32 +16,29 @@
   <a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go">
     <img src="https://pkg.go.dev/badge/github.com/AtaCanYmc/izmir-open-data-go.svg" alt="Go Reference">
   </a>
-  <a href="https://goreportcard.com/report/github.com/AtaCanYmc/izmir-open-data-go">
-    <img src="https://goreportcard.com/badge/github.com/AtaCanYmc/izmir-open-data-go" alt="Go Report Card">
-  </a>
 </p>
 
----
+## Genel Bakış
 
-## 🚀 Özellikler
+`izmir.New` tek bir istemci üzerinden 30 servis grubuna erişim sağlar. Kütüphane Go standart kütüphanesi dışında bağımlılık kullanmaz. İstek metotları `context.Context` alır.
 
-- **Clean Architecture:** `core`, `client` ve `endpoints` modüllerinin birbirinden bağımsız, test edilebilir yapısı.
-- **%100 Tip Güvenliği:** Python versiyonundaki Pydantic modellerinin eksiksiz Go Struct karşılıkları ve tanımlanmış JSON tagleri.
-- **Bağlam (Context) Desteği:** Her fonksiyon `context.Context` desteği sunarak, isteklerin iptal edilebilir (cancellable) ve zaman aşımı (timeout) yönetilebilir olmasını sağlar.
-- **Kapsamlı Kapsama Alanı:** ESHOT, İZBAN, Metro, Vapur, BİSİM, İZSU, Otopark, Etkinlikler, Hal Fiyatları ve daha birçok servisi barındıran ~30 endpoint desteği.
-- **Asenkron Geliştirmeye Uygun:** Go'nun goroutine yapısıyla yüksek performanslı, non-blocking çoklu istek senaryolarında kusursuz çalışır.
+## İçindekiler
 
-## 📦 Kurulum
+- [Hızlı Başlangıç](#hızlı-başlangıç)
+- [API ve Mimari](#api-ve-mimari)
+- [Test ve Geliştirme](#test-ve-geliştirme)
+- [Belgeler](#belgeler)
+- [Lisans](#lisans)
 
-Projenizi Go modülleri (`go mod`) kullanarak yönetiyorsanız, bu paketi doğrudan projenize indirebilirsiniz:
+## Hızlı Başlangıç
+
+Modülü projenize ekleyin:
 
 ```bash
 go get github.com/AtaCanYmc/izmir-open-data-go
 ```
 
-## 📖 Temel Kullanım
-
-Mevcut tüm endpointleri bünyesinde barındıran tek bir Facade nesnesi (`izmir.Izmir`) ile API'yi kolayca kullanabilirsiniz.
+Hastane kayıtlarını listeleyin:
 
 ```go
 package main
@@ -52,42 +47,59 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/AtaCanYmc/izmir-open-data-go"
 )
 
 func main() {
-	// API İstemcisini oluştur
-	izmirClient := izmir.New()
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
 
-	// Hastaneler Listesini Getir
-	hastaneler, err := izmirClient.Saglik.GetHastanelerList(ctx)
+	api := izmir.New()
+	hastaneler, err := api.Saglik.GetHastanelerList(ctx)
 	if err != nil {
-		log.Fatalf("Hata: %v", err)
+		log.Fatal(err)
 	}
-	fmt.Printf("İzmir genelinde %d hastane verisi çekildi.\n", hastaneler.KayitSayisi)
 
-	// BİSİM İstasyonlarını Getir
-	istasyonlar, err := izmirClient.Bisim.GetIstasyonList(ctx)
-	if err != nil {
-		log.Fatalf("Hata: %v", err)
-	}
-	fmt.Printf("BİSİM İstasyonları sayısı: %d\n", istasyonlar.KayitSayisi)
+	fmt.Printf("%d hastane kaydı alındı\n", hastaneler.KayitSayisi)
 }
 ```
 
-> Kendi Go projenize daha derinlemesine entegre etme adımları ve mimari yapı için [Entegrasyon Rehberine (docs/integration.md)](docs/integration.md) göz atın.
+## API ve Mimari
 
-## 🧪 Testler ve Geliştirme
+`izmir.New` tüm endpoint gruplarını aynı `client.Client` örneğiyle oluşturur. `client` paketi Open API, CKAN ve CSV kaynaklarına yapılan istekleri yönetir.
 
-Proje `httptest.Server` aracılığıyla mock (sahte sunucu) kullanılarak, canlı sunucuları yormadan yüksek doğrulukla test edilebilir yapıda tasarlanmıştır:
-
-```bash
-# Projedeki tüm birim testlerini (unit test) çalıştırır
-go test -v ./...
+```mermaid
+flowchart LR
+    app["Uygulama"] --> facade["izmir.New"]
+    facade --> endpoints["Endpoint grupları"]
+    endpoints --> client["client.Client"]
+    client --> sources["Open API, CKAN ve CSV kaynakları"]
 ```
 
-## 📄 Lisans
+Endpoint grup ve metotlarının tam listesi için [endpoint kataloğuna](docs/endpoints.md) bakın.
 
-Bu proje, Python versiyonunda olduğu gibi **Apache License 2.0** altında lisanslanmıştır. Daha fazla bilgi için proje kök dizinindeki `LICENSE` dosyasına bakabilirsiniz.
+## Test ve Geliştirme
+
+Canlı API testleri dışındaki testleri çalıştırın:
+
+```bash
+go test -short ./...
+```
+
+CI kontrollerini yerel olarak çalıştırmak için:
+
+```bash
+make ci
+```
+
+## Belgeler
+
+- [Entegrasyon rehberi](docs/integration.md)
+- [Endpoint kataloğu](docs/endpoints.md)
+- [Örnek uygulama](docs/examples.md)
+
+## Lisans
+
+Apache License 2.0. Ayrıntılar için [`LICENSE`](LICENSE) dosyasına bakın.
