@@ -343,6 +343,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 - `GetIstasyonList(ctx, seferId int)`
 - `GetSeferSiklikList(ctx, seferId int)`
 - `GetPlanlananiSeferSayilari(ctx)`
+- `GetPlanlananSeferSayilariTyped(ctx)`
 - `GetDurakMesafeleri(ctx, hat string)` (hat değerleri: `karsiyaka`, `konak-sag`, `konak-sol`, `cigili`)
 
 ## Tren
@@ -378,6 +379,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 - `GetHareketSaatleriByHat(ctx, iskeleId string, gunId int)` → `*GunlukVapurPlani`
 - `GetIskeleList(ctx)`
 - `GetDetayList(ctx)`
+- `GetDetayListTyped(ctx)`
 
 `GetHareketSaatleriByHat`, belirtilen iskelenin günlük hareket planını
 `GunID`, `IskeleID` ve `Seferler` alanlarıyla döndürür. Her sefer kalkış
