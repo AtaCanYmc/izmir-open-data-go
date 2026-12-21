@@ -139,12 +139,12 @@ This roadmap reflects the verified state of `origin/main` (`166393f`). It sets d
 - **Files:** `.goreleaser.yaml`, `Dockerfile`, `.github/workflows/release.yml`, `.github/workflows/packages.yml`.
 
 ### 13. CLI Integration Tests & ETag Cache Size Bounds
-- **Status:** `Planned`
+- **Status:** `Done` (ready to merge in current PR)
 - **Priority:** P3
-- **Rationale:** `cmd/izmir` currently has no dedicated command-level unit tests, and `client.ETagTransport` has an unbounded in-memory cache map.
+- **Rationale:** Added `cmd/izmir/main_test.go` command tests and `MaxEntries` cache cap (default 1000) on `client.ETagTransport`.
 - **Dependencies:** None.
-- **Acceptance criteria:** Add `httptest`-backed tests for `cmd/izmir` commands and an optional max-entries cap on `client.ETagTransport`.
-- **Files:** `cmd/izmir/`, `client/etag.go`.
+- **Acceptance criteria:** `go test -race ./...` passes in both root and `cmd/`.
+- **Files:** `cmd/izmir/main_test.go`, `client/etag.go`, `client/observability_test.go`.
 
 ---
 

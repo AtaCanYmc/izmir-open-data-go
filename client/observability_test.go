@@ -60,3 +60,28 @@ func TestETagTransport(t *testing.T) {
 		t.Fatalf("hits = %d, want 2 (1 initial + 1 304 revalidation)", hits.Load())
 	}
 }
+
+func TestETagTransport_MaxEntriesBound(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"e1"`)
+		w.Write([]byte(`["ok"]`))
+	}))
+	defer srv.Close()
+
+	et := NewETagTransport(srv.Client().Transport)
+	et.MaxEntries = 2
+	c := NewClient(WithHTTPClient(&http.Client{Transport: et}))
+	c.BaseURL = srv.URL + "/"
+
+	for _, p := range []string{"a", "b", "c"} {
+		if _, err := Get[[]string](context.Background(), c, p); err != nil {
+			t.Fatal(err)
+		}
+	}
+	et.mu.RLock()
+	n := len(et.cache)
+	et.mu.RUnlock()
+	if n > 2 {
+		t.Fatalf("cache len = %d, want <= 2", n)
+	}
+}

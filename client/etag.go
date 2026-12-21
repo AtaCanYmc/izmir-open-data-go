@@ -13,11 +13,17 @@ type etagEntry struct {
 	body   []byte
 }
 
+// DefaultETagMaxEntries is the default cache entry cap for ETagTransport.
+const DefaultETagMaxEntries = 1000
+
 // ETagTransport is an http.RoundTripper that caches GET responses with an ETag
 // header in memory, sends If-None-Match on subsequent requests, and replays the
 // cached body when the server answers 304 Not Modified.
 type ETagTransport struct {
 	Base http.RoundTripper
+	// MaxEntries bounds the number of cached URLs. Zero uses DefaultETagMaxEntries;
+	// a negative value disables caching.
+	MaxEntries int
 
 	mu    sync.RWMutex
 	cache map[string]etagEntry
@@ -72,16 +78,24 @@ func (t *ETagTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 		}, nil
 	}
 
-	if resp.StatusCode == http.StatusOK {
+	if resp.StatusCode == http.StatusOK && t.MaxEntries >= 0 {
 		if etag := resp.Header.Get("ETag"); etag != "" {
 			body, err := io.ReadAll(resp.Body)
 			resp.Body.Close()
 			if err != nil {
 				return nil, err
 			}
+			maxEntries := t.MaxEntries
+			if maxEntries == 0 {
+				maxEntries = DefaultETagMaxEntries
+			}
 			t.mu.Lock()
 			if t.cache == nil {
 				t.cache = make(map[string]etagEntry)
+			}
+			if _, exists := t.cache[key]; !exists && len(t.cache) >= maxEntries {
+				// ponytail: simple reset eviction; swap for LRU if hit-rate metrics demand it.
+				clear(t.cache)
 			}
 			t.cache[key] = etagEntry{
 				etag:   etag,
