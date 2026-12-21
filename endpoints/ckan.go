@@ -29,16 +29,20 @@ type CKANOrganization struct {
 
 // CKANResource is one file or table of a CKAN package.
 type CKANResource struct {
-	ID              string `json:"id"`
-	PackageID       string `json:"package_id"`
-	Name            string `json:"name"`
-	Description     string `json:"description"`
-	Format          string `json:"format"`
-	URL             string `json:"url"`
-	DatastoreActive bool   `json:"datastore_active"`
-	Size            *int64 `json:"size"`
-	Created         string `json:"created"`
-	LastModified    string `json:"last_modified"`
+	ID              string  `json:"id"`
+	PackageID       string  `json:"package_id"`
+	Name            string  `json:"name"`
+	Description     string  `json:"description"`
+	Format          string  `json:"format"`
+	URL             string  `json:"url"`
+	DatastoreActive bool    `json:"datastore_active"`
+	Size            *int64  `json:"size"`
+	Mimetype        *string `json:"mimetype"`
+	State           string  `json:"state"`
+	Position        int     `json:"position"`
+	URLType         *string `json:"url_type"`
+	Created         string  `json:"created"`
+	LastModified    string  `json:"last_modified"`
 }
 
 // CKANPackage is a dataset on the İzmir Open Data portal.
@@ -48,7 +52,9 @@ type CKANPackage struct {
 	Title            string            `json:"title"`
 	Notes            string            `json:"notes"`
 	Author           string            `json:"author"`
+	AuthorEmail      *string           `json:"author_email"`
 	Maintainer       string            `json:"maintainer"`
+	MaintainerEmail  *string           `json:"maintainer_email"`
 	NumResources     int               `json:"num_resources"`
 	NumTags          int               `json:"num_tags"`
 	Resources        []CKANResource    `json:"resources"`
@@ -58,6 +64,13 @@ type CKANPackage struct {
 	MetadataModified string            `json:"metadata_modified"`
 	LicenseID        string            `json:"license_id"`
 	LicenseTitle     string            `json:"license_title"`
+	LicenseURL       *string           `json:"license_url"`
+	State            string            `json:"state"`
+	Type             string            `json:"type"`
+	URL              *string           `json:"url"`
+	Version          *string           `json:"version"`
+	IsOpen           bool              `json:"isopen"`
+	Private          bool              `json:"private"`
 }
 
 // CKANPackageSearchResult is the result of SearchPackages.

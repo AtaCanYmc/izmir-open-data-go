@@ -43,7 +43,8 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - `specs/api-contract.v1.json` sözleşme testlerinin tüm 35 servis grubunu kapsayacak şekilde genişletilmesi (`tests/contract_test.go`).
 - `Vapur.GetDetayListTyped` tipli CSV modeli (`VapurDetay`) ve [v0.3.0 geçiş notları](docs/migration-v0.3.0.md).
 - `Tramvay.GetPlanlananSeferSayilariTyped` tipli CSV modeli (`TramvayPlanlananSefer`) ve yüksek hacimli akışlar için eşzamanlı işçi havuzu örneği (`docs/examples.md`).
+- `Eczane`, `IzsuTesis`, `CKANPackage` ve `CKANResource` modellerinde doğrulanmış eksik alanların eklenmesi.
 
-## Öncelik 1: Veri modeli ve tip güvenliği
+## Sonraki Dönem
 
-- Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi.
+Mevcut yol haritasındaki tüm planlı maddeler tamamlandı. Yeni özellik önerileri (önbellek politikaları, ek CLI/MCP araçları vb.) kullanıcı taleplerine göre açılacak issue'lar üzerinden önceliklendirilir.
