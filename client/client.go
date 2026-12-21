@@ -14,7 +14,7 @@ import (
 )
 
 // Version is the client library version, sent in the User-Agent header.
-const Version = "0.1.0"
+const Version = "0.1.0" // x-release-please-version
 
 // HTTPClient interface for mocking in tests.
 type HTTPClient interface {

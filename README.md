@@ -9,8 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml">
+    <img src="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml/badge.svg" alt="CI">
+  </a>
   <a href="https://go.dev">
-    <img src="https://img.shields.io/badge/Go-1.21+-00ADD8.svg?logo=go&logoColor=white" alt="Go 1.21+">
+    <img src="https://img.shields.io/badge/Go-1.25+-00ADD8.svg?logo=go&logoColor=white" alt="Go 1.25+">
   </a>
   <a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go">
     <img src="https://pkg.go.dev/badge/github.com/AtaCanYmc/izmir-open-data-go.svg" alt="Go Reference">

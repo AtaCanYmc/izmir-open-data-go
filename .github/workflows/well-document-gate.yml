@@ -1,0 +1,17 @@
+name: Documentation Governance
+
+on:
+  pull_request:
+    paths:
+      - '**.md'
+      - '.github/**'
+
+permissions:
+  contents: read
+
+jobs:
+  governance:
+    uses: AtaCanYmc/well-document/.github/workflows/well-document-gate.yml@main
+    with:
+      paths: "README.md docs"
+      tooling_ref: "main"

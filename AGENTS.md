@@ -31,5 +31,5 @@ cd examples/temel_kullanim && go build .   # CI verifies example compiles
 
 ## Gotchas
 
-- `go.mod` declares `go 1.25.1`, while README and CI matrix claim 1.21+ (matrix: 1.21–1.23). Do not assume the CI matrix reflects what local builds require; check `go.mod` for the real minimum.
+- `go.mod` and the CI matrix require Go 1.25.1; README advertises Go 1.25+.
 - `Get` and `GetCKAN` return `core.APIError` for HTTP >= 400; `GetCKAN` also returns `*core.CKANError` when `success` is false.
