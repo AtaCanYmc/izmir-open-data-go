@@ -86,8 +86,12 @@ func NewOtoparkEndpoint(client *client.Client) *OtoparkEndpoint {
 }
 
 // GetList fetches the list and occupancy info of parking lots.
+//
+// The upstream service can take close to a minute to respond, longer than the
+// default 30-second client timeout. Pass an HTTP client with a longer timeout
+// through client.WithHTTPClient if requests time out.
 func (e *OtoparkEndpoint) GetList(ctx context.Context) ([]OtoparkBilgisi, error) {
-	return client.Get[[]OtoparkBilgisi](ctx, e.Client, "izum/otoparklar")
+	return client.Get[[]OtoparkBilgisi](ctx, e.Client, "ibb/izum/otoparklar")
 }
 
 // GetUcretler fetches Izmir parking fees using CKAN datastore search.

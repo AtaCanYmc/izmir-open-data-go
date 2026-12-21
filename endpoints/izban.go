@@ -61,9 +61,9 @@ func (e *IzbanEndpoint) GetIstasyonList(ctx context.Context) (interface{}, error
 	return client.Get[interface{}](ctx, e.Client, "izban/istasyonlar")
 }
 
-// GetHareketSaatleri fetches departure times. Returns 404 in original API.
+// GetHareketSaatleri fetches departure times between two IZBAN stations.
 func (e *IzbanEndpoint) GetHareketSaatleri(ctx context.Context, kalkisIstasyonId, varisIstasyonId int) (interface{}, error) {
-	path := fmt.Sprintf("sefersaatleri/%d/%d", kalkisIstasyonId, varisIstasyonId)
+	path := fmt.Sprintf("izban/sefersaatleri/%d/%d", kalkisIstasyonId, varisIstasyonId)
 	return client.Get[interface{}](ctx, e.Client, path)
 }
 
