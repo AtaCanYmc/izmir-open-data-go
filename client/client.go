@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"math"
 	"net/http"
 	"net/url"
@@ -39,6 +40,8 @@ type Client struct {
 	MaxResponseBytes int64
 	// Retry controls retries of failed requests. The zero value disables them.
 	Retry RetryPolicy
+	// Logger, when non-nil, receives structured request and error logs.
+	Logger *slog.Logger
 
 	// sleep waits between retries; tests replace it.
 	sleep func(ctx context.Context, d time.Duration) error
@@ -76,6 +79,13 @@ func WithRetry(p RetryPolicy) ClientOption {
 func WithMaxResponseBytes(n int64) ClientOption {
 	return func(c *Client) {
 		c.MaxResponseBytes = n
+	}
+}
+
+// WithLogger enables structured stdlib log/slog request logging.
+func WithLogger(logger *slog.Logger) ClientOption {
+	return func(c *Client) {
+		c.Logger = logger
 	}
 }
 
@@ -341,9 +351,24 @@ func (c *Client) doOnce(ctx context.Context, reqURL string, withAuth bool) (*htt
 		req.Header.Set("Authorization", "Bearer "+c.APIKey)
 	}
 
+	start := time.Now()
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
+		if c.Logger != nil {
+			c.Logger.WarnContext(ctx, "izmir request failed",
+				slog.String("url", reqURL),
+				slog.Duration("duration", time.Since(start)),
+				slog.Any("error", err),
+			)
+		}
 		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	if c.Logger != nil {
+		c.Logger.DebugContext(ctx, "izmir request completed",
+			slog.String("url", reqURL),
+			slog.Int("status", resp.StatusCode),
+			slog.Duration("duration", time.Since(start)),
+		)
 	}
 
 	if resp.StatusCode >= 400 {

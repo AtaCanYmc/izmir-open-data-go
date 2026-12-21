@@ -122,6 +122,14 @@ go run ./izmir search otopark --format table
 go run ./izmir-mcp
 ```
 
+### Quick Start (Docker / GHCR)
+
+```bash
+docker pull ghcr.io/atacanymc/izmir-open-data-go:main
+docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:main
+docker run --rm -p 8080:8080 ghcr.io/atacanymc/izmir-open-data-go:main --http :8080
+```
+
 See [docs/CLI.md](docs/CLI.md) for CLI commands and output formats, and [docs/MCP.md](docs/MCP.md) for STDIO and Streamable HTTP server configuration.
 
 ## Testing and Development
