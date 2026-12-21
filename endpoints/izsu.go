@@ -192,6 +192,49 @@ type IzsuAskidaFatura struct {
 	KapanmaTarihi *string  `json:"kapanmaTarihi"`
 }
 
+// IzsuTarife is a water or wastewater tariff tier from the Open Data API.
+type IzsuTarife struct {
+	BarajMetrekup string  `json:"barajMetrekup"`
+	SuFiyat       float64 `json:"suFiyat"`
+	AboneTipi     string  `json:"aboneTipi"`
+	AtiksuFiyat   float64 `json:"atiksuFiyat"`
+	Tur           string  `json:"tur"`
+	GecTarih      string  `json:"gecTarih"`
+}
+
+// IzsuAboneSayisi is the subscriber count for a district and subscriber type.
+type IzsuAboneSayisi struct {
+	Yil          int    `json:"yil"`
+	AboneTipiAdi string `json:"aboneTipiAdi"`
+	IlceAdi      string `json:"ilceAdi"`
+	AboneSayisi  int    `json:"aboneSayisi"`
+}
+
+// IzsuSuKaybi is one district row from the annual water loss report (CSV).
+type IzsuSuKaybi struct {
+	Yil                           int
+	Ilce                          string
+	TeminServisBaglantisiKayip    float64
+	FizikiKayiplar                float64
+	IzinliTuketim                 float64
+	FaturalanmayanIzinliTuketim   float64
+	GelirGetirmeyenSuMiktari      float64
+	FaturalananOlculmeyenKullanim float64
+	FaturalanmayanOlculmeyenKul   float64
+	SayaclardakiOlcumHatasi       float64
+	SistemeGirenSuMiktari         float64
+	FaturalananOlculenKullanim    float64
+	IdariKayiplar                 float64
+	IzinsizTuketim                float64
+	FaturalananIzinliSuTuketimi   float64
+	FaturalanmayanOlculenKullanim float64
+	GelirGetirenSuMiktari         float64
+	DepolardaMeydanaGelenKacak    float64
+	SuKayiplari                   float64
+}
+
+const izsuSuKayiplariCSV = "https://acikveri.bizizmir.com/dataset/3e30b1dd-af1b-4022-8746-87ef90c73b3c/resource/0c70a23a-b293-4906-a348-2cbd5be65d86/download/su-kayiplari-2019.csv"
+
 // IzsuODataPage is one page of an OData list. Count is the total number of
 // records before paging.
 type IzsuODataPage[T any] struct {
@@ -347,6 +390,50 @@ func (e *IzsuEndpoint) GetAskidaFaturaListesi(ctx context.Context, opts IzsuODat
 		"$orderby": opts.OrderBy,
 	}
 	return client.GetOpenData[*IzsuODataPage[IzsuAskidaFatura]](ctx, e.Client, "AcikVeriIzsu/askida-fatura-listesi", params)
+}
+
+// GetTarifeListesi fetches the water and wastewater tariff list from the Open Data API.
+func (e *IzsuEndpoint) GetTarifeListesi(ctx context.Context) ([]IzsuTarife, error) {
+	return client.GetOpenData[[]IzsuTarife](ctx, e.Client, "AcikVeriIzsu/tarife-listesi", nil)
+}
+
+// GetAboneSayilari fetches subscriber counts by district and type for a given year and month.
+func (e *IzsuEndpoint) GetAboneSayilari(ctx context.Context, yil, ay int) ([]IzsuAboneSayisi, error) {
+	if yil < 1000 || yil > 9999 {
+		return nil, fmt.Errorf("izsu: yil must be a four-digit year, got %d", yil)
+	}
+	if ay < 1 || ay > 12 {
+		return nil, fmt.Errorf("izsu: ay must be 1 to 12, got %d", ay)
+	}
+	path := fmt.Sprintf("AcikVeriIzsu/yillik-abone-sayilari/%04d/%02d", yil, ay)
+	return client.GetOpenData[[]IzsuAboneSayisi](ctx, e.Client, path, nil)
+}
+
+// GetSuKayiplari fetches the annual district water loss report (CSV).
+func (e *IzsuEndpoint) GetSuKayiplari(ctx context.Context) ([]IzsuSuKaybi, error) {
+	return fetchCSV(ctx, e.Client, izsuSuKayiplariCSV, ';', func(r *csvRow) IzsuSuKaybi {
+		return IzsuSuKaybi{
+			Yil:                           r.int("YIL"),
+			Ilce:                          r.str("ILCE"),
+			TeminServisBaglantisiKayip:    r.float("TEMIN_SERVIS_BAGLANTISI_KAYIP"),
+			FizikiKayiplar:                r.float("FIZIKI_KAYIPLAR"),
+			IzinliTuketim:                 r.float("IZINLI_TUKETIM"),
+			FaturalanmayanIzinliTuketim:   r.float("FATURALANMAYAN_IZINLI_TUKETIM"),
+			GelirGetirmeyenSuMiktari:      r.float("GELIR_GETIRMEYEN_SU_MIKTARI"),
+			FaturalananOlculmeyenKullanim: r.float("FATURALANAN_OLCULMEYEN_KULLANIM"),
+			FaturalanmayanOlculmeyenKul:   r.float("FATURALANMAYAN_OLCULMEYEN_KULLANIM"),
+			SayaclardakiOlcumHatasi:       r.float("SAYACLARDAKI_OLCUM_HATASI"),
+			SistemeGirenSuMiktari:         r.float("SISTEME_GIREN_SU_MIKTARI"),
+			FaturalananOlculenKullanim:    r.float("FATURALANAN_OLCULEN_KULLANIM"),
+			IdariKayiplar:                 r.float("IDARI_KAYIPLAR"),
+			IzinsizTuketim:                r.float("IZINSIZ_TUKETIM"),
+			FaturalananIzinliSuTuketimi:   r.float("FATURALANAN_IZINLI_SU_TUKETIMI"),
+			FaturalanmayanOlculenKullanim: r.float("FATURALANMAYAN_OLCULEN_KULLANIM"),
+			GelirGetirenSuMiktari:         r.float("GELIR_GETIREN_SU_MIKTARI"),
+			DepolardaMeydanaGelenKacak:    r.float("DEPOLARDA_MEYDANA_GELEN_KACAK"),
+			SuKayiplari:                   r.float("SU_KAYIPLARI"),
+		}
+	})
 }
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)

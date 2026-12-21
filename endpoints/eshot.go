@@ -1,12 +1,19 @@
 package endpoints
 
 import (
+	"bytes"
 	"context"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"iter"
 	"math"
 	"net/url"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
@@ -243,4 +250,166 @@ func (e *EshotEndpoint) GetBaglantiHatlari(ctx context.Context) ([]EshotBaglanti
 			DonusCalismaSaati: r.str("DONUS_CALISMA_SAATI"),
 		}
 	})
+}
+
+type eshotOpenDataEnvelope[T any] struct {
+	Kod             int    `json:"Kod"`
+	Mesaj           string `json:"Mesaj"`
+	Data            T      `json:"Data"`
+	DataKayitSayisi int    `json:"DataKayitSayisi"`
+}
+
+// EshotHatHareketSaati is one scheduled departure of a bus line from the Open Data API.
+type EshotHatHareketSaati struct {
+	Tarih        string  `json:"Tarih"`
+	HatNo        string  `json:"HatNo"`
+	SaatNo       float64 `json:"SaatNo"`
+	Saat         string  `json:"Saat"`
+	Tarife       *string `json:"Tarife"`
+	Engelli      string  `json:"Engelli"`
+	CiftEngelli  string  `json:"Cift_Engelli"`
+	Elektrikli   string  `json:"Elektrikli"`
+	Bisikletli   string  `json:"Bisikletli"`
+	Yon          string  `json:"Yon"`
+	AracTipiKodu float64 `json:"AracTipiKodu"`
+	AracTipiAdi  string  `json:"AracTipiAdi"`
+	ServisSuresi int     `json:"ServisSuresi"`
+	IsyeriID     float64 `json:"IsyeriId"`
+	IsyeriAdi    string  `json:"IsyeriAdi"`
+	Sezon        int     `json:"Sezon"`
+	SezonAdi     string  `json:"SezonAdi"`
+	Program      int     `json:"Program"`
+	ProgramAdi   string  `json:"ProgramAdi"`
+}
+
+// EshotBaglantiTipi is a transport mode that bus lines connect to (e.g. METRO, IZBAN, VAPUR).
+type EshotBaglantiTipi struct {
+	ID  int
+	Adi string
+}
+
+type eshotBaglantiTipiJSON struct {
+	ID  float64 `json:"Id"`
+	Adi string  `json:"Adi"`
+}
+
+// GetHatHareketSaatleri fetches scheduled departures of a single bus line from
+// the Open Data API. yon is 1 for outbound (gidiş) or 2 for return (dönüş).
+// A zero tarih returns today's schedule.
+func (e *EshotEndpoint) GetHatHareketSaatleri(ctx context.Context, hatNo, yon int, tarih time.Time) ([]EshotHatHareketSaati, error) {
+	if hatNo <= 0 {
+		return nil, fmt.Errorf("eshot: hatNo must be positive, got %d", hatNo)
+	}
+	if yon != 1 && yon != 2 {
+		return nil, fmt.Errorf("eshot: yon must be 1 (outbound) or 2 (return), got %d", yon)
+	}
+	params := map[string]string{
+		"hatNo": strconv.Itoa(hatNo),
+		"yon":   strconv.Itoa(yon),
+	}
+	if !tarih.IsZero() {
+		params["tarih"] = tarih.Format("02.01.2006")
+	}
+	resp, err := client.GetOpenData[eshotOpenDataEnvelope[[]EshotHatHareketSaati]](ctx, e.Client, "AcikVeriEshot/Seferler/HareketSaatleriniGetir", params)
+	if err != nil {
+		return nil, err
+	}
+	return resp.Data, nil
+}
+
+// GetBaglantiTipleri fetches the transport connection types for bus lines from
+// the Open Data API, supporting both JSON and CSV responses.
+func (e *EshotEndpoint) GetBaglantiTipleri(ctx context.Context) ([]EshotBaglantiTipi, error) {
+	body, contentType, err := client.GetOpenDataBytes(ctx, e.Client, "AcikVeriEshot/Hatlar/BaglantiTipleriniGetir", nil)
+	if err != nil {
+		return nil, err
+	}
+	trimmed := bytes.TrimSpace(bytes.TrimPrefix(body, []byte("\xef\xbb\xbf")))
+	if len(trimmed) == 0 {
+		return nil, nil
+	}
+	isCSV := strings.Contains(strings.ToLower(contentType), "csv") || (trimmed[0] != '{' && trimmed[0] != '[')
+	if isCSV {
+		return parseBaglantiTipleriCSV(trimmed)
+	}
+	if trimmed[0] == '[' {
+		var raw []eshotBaglantiTipiJSON
+		if err := json.Unmarshal(trimmed, &raw); err != nil {
+			return nil, fmt.Errorf("eshot: failed to decode baglanti tipleri JSON: %w", err)
+		}
+		return convertBaglantiTipleri(raw), nil
+	}
+	var env eshotOpenDataEnvelope[[]eshotBaglantiTipiJSON]
+	if err := json.Unmarshal(trimmed, &env); err != nil {
+		return nil, fmt.Errorf("eshot: failed to decode baglanti tipleri JSON: %w", err)
+	}
+	return convertBaglantiTipleri(env.Data), nil
+}
+
+func convertBaglantiTipleri(raw []eshotBaglantiTipiJSON) []EshotBaglantiTipi {
+	out := make([]EshotBaglantiTipi, len(raw))
+	for i, r := range raw {
+		out[i] = EshotBaglantiTipi{
+			ID:  int(math.Round(r.ID)),
+			Adi: r.Adi,
+		}
+	}
+	return out
+}
+
+func parseBaglantiTipleriCSV(data []byte) ([]EshotBaglantiTipi, error) {
+	firstLine, _, _ := bytes.Cut(data, []byte("\n"))
+	delimiter := ';'
+	if !bytes.ContainsRune(firstLine, ';') && bytes.ContainsRune(firstLine, ',') {
+		delimiter = ','
+	}
+	r := csv.NewReader(bytes.NewReader(data))
+	r.Comma = delimiter
+	r.LazyQuotes = true
+	r.FieldsPerRecord = -1
+
+	header, err := r.Read()
+	if errors.Is(err, io.EOF) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("eshot: failed to parse baglanti tipleri CSV: %w", err)
+	}
+	idIdx, adiIdx := -1, -1
+	for i, h := range header {
+		key := strings.ToUpper(strings.Trim(strings.TrimSpace(h), "\""))
+		switch key {
+		case "ID", "BAGLANTI_TIP_ID":
+			idIdx = i
+		case "ADI", "BAGLANTI_TIP_ADI":
+			adiIdx = i
+		}
+	}
+	if idIdx == -1 || adiIdx == -1 {
+		return nil, fmt.Errorf("eshot: baglanti tipleri CSV missing ID or ADI column")
+	}
+
+	var out []EshotBaglantiTipi
+	for {
+		rec, err := r.Read()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return nil, fmt.Errorf("eshot: failed to parse baglanti tipleri CSV: %w", err)
+		}
+		if idIdx >= len(rec) || adiIdx >= len(rec) {
+			return nil, fmt.Errorf("eshot: baglanti tipleri CSV row too short")
+		}
+		idStr := strings.Trim(strings.TrimSpace(rec[idIdx]), "\"")
+		id, err := strconv.Atoi(idStr)
+		if err != nil {
+			return nil, fmt.Errorf("eshot: invalid baglanti tipi ID %q: %w", idStr, err)
+		}
+		out = append(out, EshotBaglantiTipi{
+			ID:  id,
+			Adi: strings.Trim(strings.TrimSpace(rec[adiIdx]), "\""),
+		})
+	}
+	return out, nil
 }

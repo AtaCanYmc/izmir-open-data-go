@@ -97,6 +97,8 @@ for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](c
 - `GetHatGuzergahlari(ctx)`
 - `AllHatGuzergahlari(ctx)` (akış)
 - `GetBaglantiHatlari(ctx)`
+- `GetHatHareketSaatleri(ctx, hatNo, yon int, tarih time.Time)`
+- `GetBaglantiTipleri(ctx)`
 - `GetDuragaYaklasanOtobusList(ctx, durakId int)`
 - `GetHattinYaklasanOtobusleri(ctx, hatId, durakId int)`
 - `GetHatOtobusKonumlari(ctx, hatId int)`
@@ -170,6 +172,9 @@ v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
 - `GetSuKaliteRaporu(ctx, facilityID string, analysisDate time.Time)`
 - `GetSuKaliteRaporuGruplu(ctx, facilityID string, analysisDate time.Time)`
 - `GetAskidaFaturaListesi(ctx, opts IzsuODataOptions)`
+- `GetTarifeListesi(ctx)`
+- `GetAboneSayilari(ctx, yil, ay int)`
+- `GetSuKayiplari(ctx)`
 - `GetBarajDolulukOranlari(ctx)` (kullanımdan kaldırıldı: servis 410 döndürüyor; yerine `GetBarajSuDurumu`)
 
 Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni Açık Veri API'sini (`acikveriwapi.izmir.bel.tr`) kullanır.
@@ -265,6 +270,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 - `GetHamamlarList(ctx)`
 - `GetKaplicalarList(ctx)`
 - `GetFuarList(ctx)`
+- `GetMaviBayrakliPlajlarList(ctx)`
 
 ## Saglik
 
