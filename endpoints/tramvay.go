@@ -64,6 +64,11 @@ func (e *TramvayEndpoint) GetHatList(ctx context.Context) ([]TramvayHatti, error
 	return client.Get[[]TramvayHatti](ctx, e.Client, "tramvay/hatlar")
 }
 
+// GetSeferList fetches tram trips from tramvay/seferler.
+//
+// Deprecated: the upstream service now rejects this route without a trip ID
+// ("Lutfen gecerli parametre giriniz.") and no replacement list route is
+// known. Use GetSeferSiklikList with a line ID instead.
 func (e *TramvayEndpoint) GetSeferList(ctx context.Context) ([]TramvaySefer, error) {
 	return client.Get[[]TramvaySefer](ctx, e.Client, "tramvay/seferler")
 }
