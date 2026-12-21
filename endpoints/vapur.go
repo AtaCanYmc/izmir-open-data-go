@@ -43,7 +43,15 @@ func NewVapurEndpoint(client *client.Client) *VapurEndpoint {
 }
 
 func (e *VapurEndpoint) GetHareketSaatleri(ctx context.Context, kalkis, varis string, gunTipi int, detay int) (interface{}, error) {
-	path := fmt.Sprintf("izdeniz/vapursaatleri/%s/%s/%d/%d", kalkis, varis, gunTipi, detay)
+	k, err := client.PathSegment(kalkis)
+	if err != nil {
+		return nil, err
+	}
+	v, err := client.PathSegment(varis)
+	if err != nil {
+		return nil, err
+	}
+	path := fmt.Sprintf("izdeniz/vapursaatleri/%s/%s/%d/%d", k, v, gunTipi, detay)
 	return client.Get[interface{}](ctx, e.Client, path)
 }
 
@@ -52,7 +60,11 @@ func (e *VapurEndpoint) GetCalismaGunleri(ctx context.Context) (interface{}, err
 }
 
 func (e *VapurEndpoint) GetHareketSaatleriByHat(ctx context.Context, iskeleId string, gunId int) ([]VapurHatti, error) {
-	path := fmt.Sprintf("izdeniz/iskelesefersaatleri/%s/%d", iskeleId, gunId)
+	id, err := client.PathSegment(iskeleId)
+	if err != nil {
+		return nil, err
+	}
+	path := fmt.Sprintf("izdeniz/iskelesefersaatleri/%s/%d", id, gunId)
 	return client.Get[[]VapurHatti](ctx, e.Client, path)
 }
 
