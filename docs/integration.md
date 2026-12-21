@@ -156,7 +156,7 @@ iz := izmir.New(client.WithRetry(client.RetryPolicy{
 - `context` iptal edildiğinde veya süresi dolduğunda bekleme durur ve son hata döner.
 - `http.Client.Timeout` her denemeye ayrı uygulanır. Toplam süreyi sınırlamak için `context.WithTimeout` kullanın.
 
-Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. Sınırı aşan yanıtlar `client.ErrResponseTooLarge` hatasıyla sonuçlanır. Varsayılan değer sıfırdır ve sınır uygulanmaz.
+Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. JSON yanıtlarının tamamı, sonundaki boşluklar dahil, çözümlemeden önce okunur. Sınırı aşan başarılı HTTP yanıtları `client.ErrResponseTooLarge` hatasıyla sonuçlanır. JSON değerinden sonra ikinci bir değer veya geçersiz veri bulunması çözümleme hatasıdır. CSV akışlarında sınır okunan baytlara uygulanır. HTTP hata yanıtlarında hata gövdesinin ilk 4 KiB'ı saklanır. Varsayılan değer sıfırdır ve boyut sınırı uygulanmaz.
 
 ## Büyük CSV dosyalarını akışla okuma
 
