@@ -4,13 +4,16 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // Version is the client library version, sent in the User-Agent header.
@@ -28,7 +31,14 @@ type Client struct {
 	CKANBaseURL     string
 	CKANDumpBaseURL string
 	HTTPClient      HTTPClient
+	// MaxResponseBytes caps how many bytes of a response body are read.
+	// Zero means no limit. A larger body fails with ErrResponseTooLarge.
+	MaxResponseBytes int64
 }
+
+// ErrResponseTooLarge is returned when a response body is longer than
+// Client.MaxResponseBytes.
+var ErrResponseTooLarge = errors.New("client: response body exceeds MaxResponseBytes")
 
 // ClientOption allows configuring the client.
 type ClientOption func(*Client)
@@ -44,6 +54,13 @@ func WithAPIKey(apiKey string) ClientOption {
 func WithHTTPClient(client HTTPClient) ClientOption {
 	return func(c *Client) {
 		c.HTTPClient = client
+	}
+}
+
+// WithMaxResponseBytes caps the size of response bodies. Zero means no limit.
+func WithMaxResponseBytes(n int64) ClientOption {
+	return func(c *Client) {
+		c.MaxResponseBytes = n
 	}
 }
 
@@ -68,25 +85,11 @@ func Get[T any](ctx context.Context, c *Client, path string) (T, error) {
 	var target T
 	reqURL := strings.TrimRight(c.BaseURL, "/") + "/" + strings.TrimLeft(path, "/")
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	resp, err := c.do(ctx, reqURL, true)
 	if err != nil {
-		return target, fmt.Errorf("failed to create request: %w", err)
-	}
-
-	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
-	if c.APIKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.APIKey)
-	}
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return target, fmt.Errorf("request failed: %w", err)
+		return target, err
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode >= 400 {
-		return target, core.NewAPIError(resp.StatusCode, resp.Status)
-	}
 
 	if resp.StatusCode == http.StatusNoContent {
 		return target, nil
@@ -123,21 +126,11 @@ func GetCKAN[T any](ctx context.Context, c *Client, action string, params map[st
 		reqURL += "?" + q.Encode()
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	resp, err := c.do(ctx, reqURL, false)
 	if err != nil {
-		return target, fmt.Errorf("failed to create request: %w", err)
-	}
-	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return target, fmt.Errorf("request failed: %w", err)
+		return target, err
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode >= 400 {
-		return target, core.NewAPIError(resp.StatusCode, resp.Status)
-	}
 
 	var envelope ckanResponse
 	if err := json.NewDecoder(resp.Body).Decode(&envelope); err != nil {
@@ -162,22 +155,11 @@ func GetCKAN[T any](ctx context.Context, c *Client, action string, params map[st
 // GetCSV fetches a CSV file and returns the parsed rows as slices of strings.
 // Note: A more robust implementation would use reflection or gocsv to parse directly to structs.
 func GetCSV(ctx context.Context, c *Client, reqURL string, delimiter rune) ([]map[string]string, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	resp, err := c.do(ctx, reqURL, false)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
-	}
-
-	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("request failed: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
-
-	if resp.StatusCode >= 400 {
-		return nil, core.NewAPIError(resp.StatusCode, resp.Status)
-	}
 
 	reader := csv.NewReader(resp.Body)
 	reader.Comma = delimiter
@@ -214,3 +196,88 @@ func GetCSV(ctx context.Context, c *Client, reqURL string, delimiter rune) ([]ma
 
 	return results, nil
 }
+
+// maxErrorBody is how much of an error response body APIError keeps.
+const maxErrorBody = 4 << 10
+
+// do sends a GET request and returns the response when its status is below
+// 400. The caller must close the body. withAuth adds the API key, which is
+// only sent to BaseURL; CKAN and file hosts never receive it.
+func (c *Client) do(ctx context.Context, reqURL string, withAuth bool) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
+	if withAuth && c.APIKey != "" {
+		req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	}
+
+	resp, err := c.HTTPClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+
+	if resp.StatusCode >= 400 {
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+		return nil, &core.APIError{
+			StatusCode: resp.StatusCode,
+			Message:    resp.Status,
+			URL:        reqURL,
+			Body:       strings.TrimSpace(string(body)),
+			RetryAfter: parseRetryAfter(resp.Header.Get("Retry-After"), time.Now()),
+		}
+	}
+
+	if c.MaxResponseBytes > 0 {
+		resp.Body = &limitedBody{rc: resp.Body, remaining: c.MaxResponseBytes}
+	}
+	return resp, nil
+}
+
+// parseRetryAfter reads a Retry-After value given in seconds or as an HTTP
+// date. It returns zero for a missing, invalid or past value.
+func parseRetryAfter(v string, now time.Time) time.Duration {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return 0
+	}
+	if secs, err := strconv.Atoi(v); err == nil {
+		if secs < 0 {
+			return 0
+		}
+		return time.Duration(secs) * time.Second
+	}
+	if t, err := http.ParseTime(v); err == nil {
+		if d := t.Sub(now); d > 0 {
+			return d
+		}
+	}
+	return 0
+}
+
+// limitedBody fails with ErrResponseTooLarge once more than remaining bytes
+// have been read, instead of silently truncating like io.LimitReader.
+type limitedBody struct {
+	rc        io.ReadCloser
+	remaining int64
+}
+
+func (l *limitedBody) Read(p []byte) (int, error) {
+	if l.remaining < 0 {
+		return 0, ErrResponseTooLarge
+	}
+	// Read one byte past the limit so an exact-size body still succeeds.
+	if int64(len(p)) > l.remaining+1 {
+		p = p[:l.remaining+1]
+	}
+	n, err := l.rc.Read(p)
+	l.remaining -= int64(n)
+	if l.remaining < 0 {
+		return n + int(l.remaining), ErrResponseTooLarge
+	}
+	return n, err
+}
+
+func (l *limitedBody) Close() error { return l.rc.Close() }
