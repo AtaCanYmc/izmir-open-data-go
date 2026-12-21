@@ -75,16 +75,7 @@ func main() {
 
 `izmir.New` tüm endpoint gruplarını aynı `client.Client` örneğiyle oluşturur. `client` paketi dört veri kaynağına yapılan istekleri yönetir.
 
-```mermaid
-flowchart LR
-    app["Uygulama"] --> facade["izmir.New"]
-    facade --> endpoints["Endpoint grupları"]
-    endpoints --> client["client.Client"]
-    client --> openapi["Open API"]
-    client --> opendata["Açık Veri API"]
-    client --> ckan["CKAN"]
-    client --> csv["CSV"]
-```
+<img src="assets/architecture.svg" alt="Mimari diyagram: Uygulama, izmir.New, endpoint grupları ve paylaşılan client.Client üzerinden Open API, Açık Veri API, CKAN ve CSV veri kaynaklarına HTTP istekleri" width="960">
 
 | Veri kaynağı | Kullanım örnekleri |
 | :--- | :--- |

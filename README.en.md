@@ -75,16 +75,7 @@ func main() {
 
 `izmir.New` wires all 35 endpoint groups to a shared `client.Client` instance. The `client` package handles four upstream transports.
 
-```mermaid
-flowchart LR
-    app["Application"] --> facade["izmir.New"]
-    facade --> endpoints["Endpoint groups"]
-    endpoints --> client["client.Client"]
-    client --> openapi["Open API"]
-    client --> opendata["Open Data API"]
-    client --> ckan["CKAN"]
-    client --> csv["CSV"]
-```
+<img src="assets/architecture-en.svg" alt="Architecture diagram: HTTP calls from an Application through izmir.New, endpoint groups, and a shared client.Client to Open API, Open Data API, CKAN, and CSV data sources" width="960">
 
 | Backend | Typical datasets |
 | :--- | :--- |
