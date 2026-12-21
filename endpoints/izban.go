@@ -51,8 +51,11 @@ func NewIzbanEndpoint(client *client.Client) *IzbanEndpoint {
 }
 
 // GetTarife fetches the fare details between two stations.
+//
+// httMi is a flag: 0 means false and any other value means true. The API
+// expects the literal "true" or "false" in that path segment and rejects 0 and 1.
 func (e *IzbanEndpoint) GetTarife(ctx context.Context, binisIstasyonuId, inisIstasyonuId, aktarma, httMi int) (*IzbanUcretDetay, error) {
-	path := fmt.Sprintf("izban/tutarhesaplama/%d/%d/%d/%d", binisIstasyonuId, inisIstasyonuId, aktarma, httMi)
+	path := fmt.Sprintf("izban/tutarhesaplama/%d/%d/%d/%t", binisIstasyonuId, inisIstasyonuId, aktarma, httMi != 0)
 	return client.Get[*IzbanUcretDetay](ctx, e.Client, path)
 }
 
