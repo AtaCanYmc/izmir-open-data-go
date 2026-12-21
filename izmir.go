@@ -11,6 +11,7 @@ type Izmir struct {
 
 	Afetler      *endpoints.AfetlerEndpoint
 	Bisim        *endpoints.BisimEndpoint
+	CKAN         *endpoints.CKANEndpoint
 	Cografi      *endpoints.CografiEndpoint
 	Eczaneler    *endpoints.EczanelerEndpoint
 	Egitim       *endpoints.EgitimEndpoint
@@ -48,6 +49,7 @@ func New(opts ...client.ClientOption) *Izmir {
 		Client:       c,
 		Afetler:      endpoints.NewAfetlerEndpoint(c),
 		Bisim:        endpoints.NewBisimEndpoint(c),
+		CKAN:         endpoints.NewCKANEndpoint(c),
 		Cografi:      endpoints.NewCografiEndpoint(c),
 		Eczaneler:    endpoints.NewEczanelerEndpoint(c),
 		Egitim:       endpoints.NewEgitimEndpoint(c),

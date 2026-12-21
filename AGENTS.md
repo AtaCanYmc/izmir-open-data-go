@@ -4,11 +4,11 @@ Go client library for İzmir Metropolitan Municipality Open Data. No external de
 
 ## Layout
 
-- `izmir.go` — root package `izmir`. Facade `Izmir` struct + `New(opts ...client.ClientOption)` wires all 30 endpoint fields. Adding an endpoint requires a new file in `endpoints/` **and** adding field + constructor call here.
+- `izmir.go` — root package `izmir`. Facade `Izmir` struct + `New(opts ...client.ClientOption)` wires all 31 endpoint fields. Adding an endpoint requires a new file in `endpoints/` **and** adding field + constructor call here.
 - `endpoints/` — one file per service (`type XEndpoint struct { Client *client.Client }`), methods take `ctx context.Context` first. Turkish domain names; JSON tags mirror API casing exactly (e.g. `Adi`, `kayit_sayisi`, mixed PascalCase per upstream service). Nullable fields are pointers (`DefaultOnemliYer`, wrapper records).
 - `client/` — transport layer with three distinct backends on `Client`:
   - `Get[T]` → JSON from `BaseURL` (`openapi.izmir.bel.tr/api/`), supports `WithAPIKey` Bearer + `WithHTTPClient`.
-  - `GetCKAN[T]` → `CKANBaseURL` (`acikveri.bizizmir.com/api/3/action/`), unwraps `{success, error, result}` envelope; errors are `*core.CKANError`.
+  - `GetCKAN[T]` → `CKANBaseURL` (`acikveri.bizizmir.com/api/3/action/`), unwraps `{success, error, result}` envelope; errors are `*core.CKANError`. `GetCKANDump[T]` reads a whole datastore table from `CKANDumpBaseURL`. Typed datastore access lives in `endpoints/ckan.go` (`SearchDatastore[T]`, `AllDatastoreRecords[T]`); new CKAN-backed endpoints should use those.
   - `GetCSV` → returns `[]map[string]string` keyed by header; each endpoint maps rows to structs itself. Delimiter differs per source: usually `;`, but Metro uses `,`.
   - CSV endpoints use hardcoded absolute `openfiles.izmir.bel.tr` / `acikveri.bizizmir.com` URLs, so overriding `BaseURL` in tests does not intercept them.
 - `core/` — shared structs and `APIError`/`CKANError`.

@@ -152,6 +152,28 @@ func GetCKAN[T any](ctx context.Context, c *Client, action string, params map[st
 	return target, nil
 }
 
+// GetCKANDump fetches the whole datastore table of a CKAN resource as JSON
+// from CKANDumpBaseURL. The resource ID is escaped as one path segment.
+func GetCKANDump[T any](ctx context.Context, c *Client, resourceID string) (T, error) {
+	var target T
+	seg, err := PathSegment(strings.TrimSpace(resourceID))
+	if err != nil {
+		return target, err
+	}
+	reqURL := strings.TrimRight(c.CKANDumpBaseURL, "/") + "/" + seg + "?format=json"
+
+	resp, err := c.do(ctx, reqURL, false)
+	if err != nil {
+		return target, err
+	}
+	defer resp.Body.Close()
+
+	if err := json.NewDecoder(resp.Body).Decode(&target); err != nil {
+		return target, fmt.Errorf("failed to decode CKAN dump: %w", err)
+	}
+	return target, nil
+}
+
 // GetCSV fetches a CSV file and returns the parsed rows as slices of strings.
 // Note: A more robust implementation would use reflection or gocsv to parse directly to structs.
 func GetCSV(ctx context.Context, c *Client, reqURL string, delimiter rune) ([]map[string]string, error) {

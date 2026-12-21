@@ -14,6 +14,35 @@ Kullanım: `izmirClient.Bisim.<MethodName>(ctx)`
 
 - `GetIstasyonList`
 
+## CKAN
+
+Kullanım: `izmirClient.CKAN.<MethodName>(ctx, ...)`
+
+`acikveri.bizizmir.com` CKAN API'sinin katalog ve datastore metotları.
+
+- `ListPackages`
+- `SearchPackages`
+- `GetPackage`
+- `ListOrganizations`
+- `ListGroups`
+- `ListTags`
+- `SearchDatastore`
+- `DumpDatastore`
+
+Kayıtları bir struct tipine çözmek için paket fonksiyonlarını kullanın:
+
+- `endpoints.SearchDatastore[T](ctx, izmirClient.Client, resourceID, opts)`: tek sayfa.
+- `endpoints.AllDatastoreRecords[T](ctx, izmirClient.Client, resourceID, opts)`: tüm sayfaları dolaşan `iter.Seq2[T, error]`.
+
+```go
+for kayit, err := range endpoints.AllDatastoreRecords[Tuvalet](ctx, iz.Client, resourceID, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
+	if err != nil {
+		return err
+	}
+	fmt.Println(kayit.Adi)
+}
+```
+
 ## Cografi
 
 Kullanım: `izmirClient.Cografi.<MethodName>(ctx)`
