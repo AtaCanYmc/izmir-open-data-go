@@ -39,12 +39,16 @@ func Example() {
 	}
 
 	// Example: IZSU Dam Status
-	dams, err := izsu.GetBarajDolulukOranlari(ctx)
+	dams, err := izsu.GetBarajSuDurumu(ctx, endpoints.IzsuBarajSuDurumuOptions{})
 	if err != nil {
 		log.Printf("Error fetching dam statuses: %v\n", err)
 	} else {
-		for _, d := range dams {
-			fmt.Printf("Dam %s is at %.2f%% capacity.\n", d.BarajKuyuAdi, d.DolulukOrani)
+		for _, d := range dams.Data {
+			name := ""
+			if d.DamWellFacility.Name != nil {
+				name = *d.DamWellFacility.Name
+			}
+			fmt.Printf("Dam %s is at %.2f%% capacity.\n", name, d.OccupancyRate)
 		}
 	}
 }

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/AtaCanYmc/izmir-open-data-go"
+	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
 )
 
 // TestLiveEndpoints runs real network requests against the Izmir Open Data API.
@@ -163,15 +164,17 @@ func TestLiveEndpoints(t *testing.T) {
 		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
 	})
 
-	t.Run("Izsu - GetBarajDolulukOranlari", func(t *testing.T) {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	t.Run("Izsu - GetBarajSuDurumu", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
-		res, err := izmirClient.Izsu.GetBarajDolulukOranlari(ctx)
+		res, err := izmirClient.Izsu.GetBarajSuDurumu(ctx, endpoints.IzsuBarajSuDurumuOptions{})
 		if err != nil {
 			t.Fatalf("Live request failed: %v", err)
 		}
-		t.Log("Success! Fetched dam statuses.")
-		_ = res // to avoid unused variable error if struct doesn't have KayitSayisi
+		if len(res.Data) == 0 {
+			t.Errorf("no dam statuses returned")
+		}
+		t.Logf("Success! Fetched %d dam statuses.", len(res.Data))
 	})
 
 	t.Run("Iztek - GetAskidaIzmirimKartIstatistik", func(t *testing.T) {
