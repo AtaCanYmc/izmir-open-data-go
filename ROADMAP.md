@@ -25,7 +25,6 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - CSV okumada akış (streaming) desteği, düzensiz satırlar, BOM temizleme ve sayı dönüştürme hatalarının bildirilmesi.
 - Eksik modüller: İZUM, İtfaiye, Turuncu Çember, Tuvaletler.
 - Eksik ESHOT, Metro ve İklim metotları; `interface{}` döndüren metotların tiplenmesi.
-- CBS listeleri için sayfa parametresi ve tüm sayfaları dolaşan yineleyici.
 - CI: `-race`, `staticcheck`, `govulncheck`, en düşük ve güncel Go sürümleriyle test, sabitlenmiş Actions sürümleri.
 
 ## Komut satırı aracı ve MCP sunucusu
