@@ -3,10 +3,11 @@ package endpoints
 import (
 	"context"
 	"fmt"
+	"math"
+	"net/url"
 	"strconv"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
-	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // YaklasanOtobus represents an approaching bus to a stop.
@@ -39,6 +40,16 @@ type EshotHat struct {
 }
 
 // EshotEndpoint contains ESHOT related API methods.
+// EshotYakinDurak is a stop returned by GetYakinDurakList.
+type EshotYakinDurak struct {
+	DurakID string  `json:"durakId"`
+	Adi     string  `json:"adi"`
+	Enlem   float64 `json:"enlem"`
+	Boylam  float64 `json:"boylam"`
+	// Mesafe is the distance from the queried point in meters.
+	Mesafe float64 `json:"mesafe"`
+}
+
 type EshotEndpoint struct {
 	Client *client.Client
 }
@@ -89,11 +100,18 @@ func (e *EshotEndpoint) GetHatOtobusKonumlari(ctx context.Context, hatId int) (*
 	return client.Get[*HatOtobusKonumlariResponse](ctx, e.Client, path)
 }
 
-// GetYakinDurakList fetches nearby stops based on coordinates.
-// Note: This endpoint returns 404 in the original API and is considered deprecated.
-func (e *EshotEndpoint) GetYakinDurakList(ctx context.Context, enlem, boylam float64) (*core.OnemliYerWrapper[core.DefaultOnemliYer], error) {
-	path := fmt.Sprintf("ibb/cbs/noktayayakinduraklar?x=%f&y=%f", enlem, boylam)
-	// Some endpoints use form-encoded values in URL but query params here.
-	// Also this endpoint is currently broken on izmir open data API side.
-	return client.Get[*core.OnemliYerWrapper[core.DefaultOnemliYer]](ctx, e.Client, path)
+// GetYakinDurakList fetches the stops nearest to a WGS 84 point, closest first.
+// enlem is the latitude and boylam the longitude.
+func (e *EshotEndpoint) GetYakinDurakList(ctx context.Context, enlem, boylam float64) ([]EshotYakinDurak, error) {
+	if math.IsNaN(enlem) || math.IsNaN(boylam) || enlem < -90 || enlem > 90 || boylam < -180 || boylam > 180 {
+		return nil, fmt.Errorf("eshot: invalid coordinates enlem=%v boylam=%v", enlem, boylam)
+	}
+	// The service takes x as longitude and y as latitude, and answers 404
+	// unless both coordinate systems are given.
+	q := url.Values{}
+	q.Set("x", strconv.FormatFloat(boylam, 'f', -1, 64))
+	q.Set("y", strconv.FormatFloat(enlem, 'f', -1, 64))
+	q.Set("inCoordSys", "EPSG:4326")
+	q.Set("outCoordSys", "EPSG:4326")
+	return client.Get[[]EshotYakinDurak](ctx, e.Client, "ibb/cbs/noktayayakinduraklar?"+q.Encode())
 }
