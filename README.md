@@ -11,7 +11,7 @@
     <img src="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml/badge.svg" alt="CI">
   </a>
   <a href="https://go.dev">
-    <img src="https://img.shields.io/badge/Go-1.25+-00ADD8.svg?logo=go&logoColor=white" alt="Go 1.25+">
+    <img src="https://img.shields.io/badge/Go-1.25.1+-00ADD8.svg?logo=go&logoColor=white" alt="Go 1.25.1+">
   </a>
   <a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go">
     <img src="https://pkg.go.dev/badge/github.com/AtaCanYmc/izmir-open-data-go.svg" alt="Go Reference">
@@ -20,7 +20,7 @@
 
 ## Genel Bakış
 
-`izmir.New` tek bir istemci üzerinden 35 servis grubuna erişim sağlar. Kütüphane Go standart kütüphanesi dışında bağımlılık kullanmaz. İstek metotları `context.Context` alır.
+`izmir.New` tek bir istemci üzerinden 35 servis grubuna erişim sağlar. Kütüphane Go standart kütüphanesi dışında bağımlılık kullanmaz. Go 1.25.1 veya üzeri gerekir. İstek metotları `context.Context` alır.
 
 ## İçindekiler
 
@@ -68,15 +68,27 @@ func main() {
 
 ## API ve Mimari
 
-`izmir.New` tüm endpoint gruplarını aynı `client.Client` örneğiyle oluşturur. `client` paketi Open API, CKAN ve CSV kaynaklarına yapılan istekleri yönetir.
+`izmir.New` tüm endpoint gruplarını aynı `client.Client` örneğiyle oluşturur. `client` paketi dört veri kaynağına yapılan istekleri yönetir.
 
 ```mermaid
 flowchart LR
     app["Uygulama"] --> facade["izmir.New"]
     facade --> endpoints["Endpoint grupları"]
     endpoints --> client["client.Client"]
-    client --> sources["Open API, CKAN ve CSV kaynakları"]
+    client --> openapi["Open API"]
+    client --> opendata["Açık Veri API"]
+    client --> ckan["CKAN"]
+    client --> csv["CSV"]
 ```
+
+| Veri kaynağı | Kullanım örnekleri |
+| --- | --- |
+| Open API | Hastaneler, eczaneler, canlı ulaşım verileri |
+| Açık Veri API | Baraj su durumu, su kalite raporları, askıda fatura |
+| CKAN | Veri kataloğu, sayfalı datastore sorguları, tablo indirme |
+| CSV | ESHOT güzergahları, hareket saatleri, durak mesafeleri |
+
+Büyük ESHOT CSV dosyaları `AllHatGuzergahlari` ve `AllHareketSaatleri` ile satır satır okunabilir. CKAN tablolarında `endpoints.AllDatastoreRecords[T]` sayfaları otomatik dolaşır. Zaman aşımı, isteğe bağlı yeniden deneme ve yanıt boyutu sınırı için [entegrasyon rehberine](docs/integration.md) bakın.
 
 Endpoint grup ve metotlarının tam listesi için [endpoint kataloğuna](docs/endpoints.md) bakın.
 

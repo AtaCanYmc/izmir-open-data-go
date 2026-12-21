@@ -1,364 +1,369 @@
 # İzmir Open Data Tüm Endpointler (API Uç Noktaları)
 
-Bu belge `izmir-open-data-go` kütüphanesinin desteklediği tüm servisleri ve fonksiyonlarını içerir. Tüm fonksiyonlar ilk parametre olarak `ctx context.Context` alır.
+Bu belge `izmir-open-data-go` kütüphanesinin desteklediği tüm servisleri ve fonksiyonlarını içerir. Tüm metotlar ilk parametre olarak `ctx context.Context` alır. Aşağıda her metodun parametreleri gösterilmiştir.
 
 ## Afetler
 
-Kullanım: `izmirClient.Afetler.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Afetler`
 
-- `GetAcilDurumToplanmaAlanlari`
+- `GetAcilDurumToplanmaAlanlari(ctx)`
 
 ## Bisim
 
-Kullanım: `izmirClient.Bisim.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Bisim`
 
-- `GetIstasyonList`
+- `GetIstasyonList(ctx)`
 
 ## CKAN
 
-Kullanım: `izmirClient.CKAN.<MethodName>(ctx, ...)`
+İstemci alanı: `izmirClient.CKAN`
 
 `acikveri.bizizmir.com` CKAN API'sinin katalog ve datastore metotları.
 
-- `ListPackages`
-- `SearchPackages`
-- `GetPackage`
-- `ListOrganizations`
-- `ListGroups`
-- `ListTags`
-- `SearchDatastore`
-- `DumpDatastore`
+- `ListPackages(ctx, limit, offset int)`
+- `SearchPackages(ctx, opts CKANPackageSearchOptions)`
+- `GetPackage(ctx, idOrName string)`
+- `ListOrganizations(ctx)`
+- `ListGroups(ctx)`
+- `ListTags(ctx, query string)`
+- `SearchDatastore(ctx, resourceID string, opts CKANDatastoreSearchOptions)`
+- `DumpDatastore(ctx, resourceID string)`
 
 Kayıtları bir struct tipine çözmek için paket fonksiyonlarını kullanın:
 
 - `endpoints.SearchDatastore[T](ctx, izmirClient.Client, resourceID, opts)`: tek sayfa.
 - `endpoints.AllDatastoreRecords[T](ctx, izmirClient.Client, resourceID, opts)`: tüm sayfaları dolaşan `iter.Seq2[T, error]`.
 
-CKAN tabanlı modüller (`Izum`, `Itfaiye`, `Tuvalet`) tek sayfa döndürür ve `CKANDatastoreSearchOptions` alır. Kaynak kimlikleri `endpoints.IzumHizVeSureResource` gibi sabitlerdir; tüm kayıtları dolaşmak veya tabloyu `DumpDatastore` ile indirmek için bunları kullanın.
+CKAN tabanlı İZUM, itfaiye istatistikleri ve tuvalet metotları `CKANDatastoreSearchOptions` ile tek sayfa döndürür. `Otopark.GetUcretler` de CKAN kullanır ve sayfalama için `limit` ile `offset` alır. Sonuçta kayıtlar `Records`, toplam kayıt sayısı `Total` alanındadır. Kaynak kimlikleri `endpoints.IzumHizVeSureResource` gibi sabitlerdir; tüm kayıtları dolaşmak veya tabloyu `DumpDatastore` ile indirmek için bunları kullanın.
 
 ```go
-for kayit, err := range endpoints.AllDatastoreRecords[Tuvalet](ctx, iz.Client, resourceID, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
+for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](ctx, izmirClient.Client, endpoints.TuvaletAkilliResource, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
 	if err != nil {
 		return err
 	}
-	fmt.Println(kayit.Adi)
+	fmt.Println(kayit.TesisAdi)
 }
 ```
 
 ## Cografi
 
-Kullanım: `izmirClient.Cografi.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Cografi`
 
-- `GetAdaYarimadaList`
-- `GetBurunlarList`
-- `GetDagTepeList`
-- `GetGollerList`
-- `GetKorfezKoylarList`
-- `GetNehirCaylarList`
-- `GetOrmanlarList`
-- `GetMeydanlarList`
+- `GetAdaYarimadaList(ctx)`
+- `GetBurunlarList(ctx)`
+- `GetDagTepeList(ctx)`
+- `GetGollerList(ctx)`
+- `GetKorfezKoylarList(ctx)`
+- `GetNehirCaylarList(ctx)`
+- `GetOrmanlarList(ctx)`
+- `GetMeydanlarList(ctx)`
 
 ## Eczaneler
 
-Kullanım: `izmirClient.Eczaneler.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Eczaneler`
 
-- `GetNobetciList`
-- `GetList`
+- `GetNobetciList(ctx)`
+- `GetList(ctx)`
 
 ## Egitim
 
-Kullanım: `izmirClient.Egitim.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Egitim`
 
-- `GetEngelliOkullariList`
-- `GetAnaokullarList`
-- `GetEtutMerkezleriList`
-- `GetHalkEgitimList`
-- `GetIlkokullarList`
-- `GetKolejlerList`
-- `GetLiselerList`
-- `GetMeslekLiseleriList`
-- `GetOrtaokullarList`
-- `GetSanatOkullariList`
-- `GetUniversitelerList`
-- `GetMilliEgitimList`
+- `GetEngelliOkullariList(ctx)`
+- `GetAnaokullarList(ctx)`
+- `GetEtutMerkezleriList(ctx)`
+- `GetHalkEgitimList(ctx)`
+- `GetIlkokullarList(ctx)`
+- `GetKolejlerList(ctx)`
+- `GetLiselerList(ctx)`
+- `GetMeslekLiseleriList(ctx)`
+- `GetOrtaokullarList(ctx)`
+- `GetSanatOkullariList(ctx)`
+- `GetUniversitelerList(ctx)`
+- `GetMilliEgitimList(ctx)`
 
 ## Eshot
 
-Kullanım: `izmirClient.Eshot.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Eshot`
 
-- `GetHatlar`
-- `GetHareketSaatleri`
-- `AllHareketSaatleri` (akış)
-- `GetDuraklar`
-- `GetHatGuzergahlari`
-- `AllHatGuzergahlari` (akış)
-- `GetBaglantiHatlari`
-- `GetDuragaYaklasanOtobusList`
-- `GetHattinYaklasanOtobusleri`
-- `GetHatOtobusKonumlari`
-- `GetYakinDurakList`
+- `GetHatlar(ctx)`
+- `GetHareketSaatleri(ctx)`
+- `AllHareketSaatleri(ctx)` (akış)
+- `GetDuraklar(ctx)`
+- `GetHatGuzergahlari(ctx)`
+- `AllHatGuzergahlari(ctx)` (akış)
+- `GetBaglantiHatlari(ctx)`
+- `GetDuragaYaklasanOtobusList(ctx, durakId int)`
+- `GetHattinYaklasanOtobusleri(ctx, hatId, durakId int)`
+- `GetHatOtobusKonumlari(ctx, hatId int)`
+- `GetYakinDurakList(ctx, enlem, boylam float64)`
+
+`AllHareketSaatleri` ve `AllHatGuzergahlari`, tipli kayıtları `iter.Seq2[T, error]` ile tek tek verir. Ayrıntılar için [akışla CSV okuma](integration.md#büyük-csv-dosyalarını-akışla-okuma) bölümüne bakın.
 
 ## Etkinlikler
 
-Kullanım: `izmirClient.Etkinlikler.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Etkinlikler`
 
-- `GetList`
-- `GetEtkinlikById`
+- `GetList(ctx)`
+- `GetEtkinlikById(ctx, etkinlikId int)`
 
 ## Hizmet
 
-Kullanım: `izmirClient.Hizmet.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Hizmet`
 
-- `GetHizmetNoktaList`
+- `GetHizmetNoktaList(ctx)`
 
 ## Iklim
 
-Kullanım: `izmirClient.Iklim.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Iklim`
 
-- `GetGununHavaKalitesi`
-- `GetGunlukHavaKalitesiOlcumleri`
-- `GetHavaKalitesiIstasyonlari`
+- `GetGununHavaKalitesi(ctx)`
+- `GetGunlukHavaKalitesiOlcumleri(ctx, tarih string)`
+- `GetHavaKalitesiIstasyonlari(ctx)`
 
 ## Itfaiye
 
-Kullanım: `izmirClient.Itfaiye.<MethodName>(ctx, ...)`
+İstemci alanı: `izmirClient.Itfaiye`
 
-- `GetGruplar`
-- `GetAcilMudahaleIstatistigi`
-- `GetEgitimHizmetleri`
+- `GetGruplar(ctx)`
+- `GetAcilMudahaleIstatistigi(ctx, opts CKANDatastoreSearchOptions)`
+- `GetEgitimHizmetleri(ctx, opts CKANDatastoreSearchOptions)`
 
 ## Izban
 
-Kullanım: `izmirClient.Izban.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Izban`
 
-- `GetTarife`
-- `GetIstasyonList`
-- `GetHareketSaatleri`
-- `GetDurakMesafeleri`
+- `GetTarife(ctx, binisIstasyonuId, inisIstasyonuId, aktarma, httMi int)`
+- `GetIstasyonList(ctx)`
+- `GetHareketSaatleri(ctx, kalkisIstasyonId, varisIstasyonId int)`
+- `GetDurakMesafeleri(ctx)`
 
 ## IzmirimKart
 
-Kullanım: `izmirClient.IzmirimKart.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.IzmirimKart`
 
-- `GetDolumNoktalari`
+- `GetDolumNoktalari(ctx)`
 
 ## Izsu
 
-Kullanım: `izmirClient.Izsu.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Izsu`
 
-- `GetSuUretimiDagilimi`
-- `GetSuUretimiDagilimiByYil`
-- `GetGunlukSuUretimi`
-- `GetCevreIlceSuAnalizi`
-- `GetSubeList`
-- `GetVezneList`
-- `GetBarajTesisleri`
-- `GetBarajSuDurumu`
-- `GetSuKaliteRaporu`
-- `GetSuKaliteRaporuGruplu`
-- `GetAskidaFaturaListesi`
-- `GetBarajDolulukOranlari` (kullanımdan kaldırıldı: servis 410 döndürüyor; yerine `GetBarajSuDurumu`)
+- `GetSuUretimiDagilimi(ctx)`
+- `GetSuUretimiDagilimiByYil(ctx, yil int)`
+- `GetGunlukSuUretimi(ctx)`
+- `GetCevreIlceSuAnalizi(ctx)`
+- `GetSubeList(ctx)`
+- `GetVezneList(ctx)`
+- `GetBarajTesisleri(ctx)`
+- `GetBarajSuDurumu(ctx, opts IzsuBarajSuDurumuOptions)`
+- `GetSuKaliteRaporu(ctx, facilityID string, analysisDate time.Time)`
+- `GetSuKaliteRaporuGruplu(ctx, facilityID string, analysisDate time.Time)`
+- `GetAskidaFaturaListesi(ctx, opts IzsuODataOptions)`
+- `GetBarajDolulukOranlari(ctx)` (kullanımdan kaldırıldı: servis 410 döndürüyor; yerine `GetBarajSuDurumu`)
 
-Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni Açık Veri API'sini (`acikveriwapi.izmir.bel.tr`) kullanır. Su kalitesi metotları `GetBarajTesisleri` yanıtındaki tesis kimliğini (UUID) alır.
+Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni Açık Veri API'sini (`acikveriwapi.izmir.bel.tr`) kullanır.
+
+- `GetBarajSuDurumu`: boş seçeneklerle son günün, `Tarih` ile belirli bir günün, `Yil` ile belirtilen yılın verisini döndürür. `Tarih` ve `Yil` aynı anda verilemez.
+- Su kalitesi metotları `GetBarajTesisleri` yanıtındaki `Data` dizisinden tesis kimliğini (UUID) alır. `time.Time{}` son analiz tarihini seçer. Gruplu rapor ölçü birimlerini ve standartları da içerir.
+- `GetAskidaFaturaListesi`: OData sayfalaması kullanır. `Limit` varsayılan olarak 100, en fazla 10.000 kayıttır. `Offset`, `Filter` ve `OrderBy` ile seçim yapılabilir. Kayıtlar `Value`, toplam kayıt sayısı `Count` alanındadır.
 
 ## Iztek
 
-Kullanım: `izmirClient.Iztek.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Iztek`
 
-- `GetAskidaIzmirimKartIstatistik`
+- `GetAskidaIzmirimKartIstatistik(ctx)`
 
 ## Izum
 
-Kullanım: `izmirClient.Izum.<MethodName>(ctx, opts)`
+İstemci alanı: `izmirClient.Izum`
 
 İZUM otoparkları için `Otopark.GetList`, trafik kameraları için `Trafik.GetKameraList` kullanın.
 
-- `GetAnaArterHizVeSure`
-- `GetVmsPanolari`
-- `GetAracSayimVerileri`
+- `GetAnaArterHizVeSure(ctx, opts CKANDatastoreSearchOptions)`
+- `GetVmsPanolari(ctx, opts CKANDatastoreSearchOptions)`
+- `GetAracSayimVerileri(ctx, opts CKANDatastoreSearchOptions)`
 
 ## Kamu
 
-Kullanım: `izmirClient.Kamu.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Kamu`
 
-- `GetBankalarList`
-- `GetBelediyelerList`
-- `GetBolgeMudurlukleriList`
-- `GetDefterdarliklarList`
-- `GetDerneklerList`
-- `GetEvlendirmeDaireleriList`
-- `GetIlIlceMudurlukleriList`
-- `GetItfaiyeGruplariList`
-- `GetKonsolosluklarList`
-- `GetMeslekOdalariList`
-- `GetNoterlerList`
-- `GetNufusMudurlukleriList`
-- `GetPttList`
-- `GetTurizmDanismaList`
-- `GetVergiDaireleriList`
-- `GetMaskematikNoktalariList`
+- `GetBankalarList(ctx)`
+- `GetBelediyelerList(ctx)`
+- `GetBolgeMudurlukleriList(ctx)`
+- `GetDefterdarliklarList(ctx)`
+- `GetDerneklerList(ctx)`
+- `GetEvlendirmeDaireleriList(ctx)`
+- `GetIlIlceMudurlukleriList(ctx)`
+- `GetItfaiyeGruplariList(ctx)`
+- `GetKonsolosluklarList(ctx)`
+- `GetMeslekOdalariList(ctx)`
+- `GetNoterlerList(ctx)`
+- `GetNufusMudurlukleriList(ctx)`
+- `GetPttList(ctx)`
+- `GetTurizmDanismaList(ctx)`
+- `GetVergiDaireleriList(ctx)`
+- `GetMaskematikNoktalariList(ctx)`
 
 ## Kutuphane
 
-Kullanım: `izmirClient.Kutuphane.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Kutuphane`
 
-- `GetKutuphanelerList`
-- `GetKulturMerkezleriList`
-- `GetOperaVeBaleList`
-- `GetGaleriVeSalonlarList`
-- `GetSenfoniOrkestrasiList`
-- `GetSinemalarList`
-- `GetTiyatrolarList`
-- `GetMuzelerList`
+- `GetKutuphanelerList(ctx)`
+- `GetKulturMerkezleriList(ctx)`
+- `GetOperaVeBaleList(ctx)`
+- `GetGaleriVeSalonlarList(ctx)`
+- `GetSenfoniOrkestrasiList(ctx)`
+- `GetSinemalarList(ctx)`
+- `GetTiyatrolarList(ctx)`
+- `GetMuzelerList(ctx)`
 
 ## Metro
 
-Kullanım: `izmirClient.Metro.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Metro`
 
-- `GetIstasyonList`
-- `GetSeferSaatleri`
-- `GetDurakMesafeleri`
+- `GetIstasyonList(ctx)`
+- `GetSeferSaatleri(ctx)`
+- `GetDurakMesafeleri(ctx)`
 
 ## Muhtarliklar
 
-Kullanım: `izmirClient.Muhtarliklar.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Muhtarliklar`
 
-- `GetList`
+- `GetList(ctx)`
 
 ## Otopark
 
-Kullanım: `izmirClient.Otopark.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Otopark`
 
-- `GetList`
-- `GetUcretler`
+- `GetList(ctx)`
+- `GetUcretler(ctx, limit int, offset int)`
 
 ## Pazarlar
 
-Kullanım: `izmirClient.Pazarlar.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Pazarlar`
 
-- `GetList`
-- `GetBalikHalFiyatlari`
-- `GetSebzeMeyveHalFiyatlari`
+- `GetList(ctx)`
+- `GetBalikHalFiyatlari(ctx, tarih string)`
+- `GetSebzeMeyveHalFiyatlari(ctx, tarih string)`
 
 ## Plaj
 
-Kullanım: `izmirClient.Plaj.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Plaj`
 
-- `GetPlajlarList`
-- `GetHamamlarList`
-- `GetKaplicalarList`
-- `GetFuarList`
+- `GetPlajlarList(ctx)`
+- `GetHamamlarList(ctx)`
+- `GetKaplicalarList(ctx)`
+- `GetFuarList(ctx)`
 
 ## Saglik
 
-Kullanım: `izmirClient.Saglik.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Saglik`
 
-- `GetAcilYardimIstasyonlariList`
-- `GetAileSagligiMerkezleriList`
-- `GetAgizDisSagligiMerkezleriList`
-- `GetAnaCocukSagligiMerkezleriList`
-- `GetDalMerkezleriList`
-- `GetHastanelerList`
-- `GetKanMerkezleriList`
-- `GetLaboratuvarlarList`
-- `GetPolikliniklerList`
-- `GetTipMerkezleriList`
-- `GetToplumSagligiMerkezleriList`
-- `GetVeremSavasDispanserleriList`
-- `GetVeterinerliklerList`
+- `GetAcilYardimIstasyonlariList(ctx)`
+- `GetAileSagligiMerkezleriList(ctx)`
+- `GetAgizDisSagligiMerkezleriList(ctx)`
+- `GetAnaCocukSagligiMerkezleriList(ctx)`
+- `GetDalMerkezleriList(ctx)`
+- `GetHastanelerList(ctx)`
+- `GetKanMerkezleriList(ctx)`
+- `GetLaboratuvarlarList(ctx)`
+- `GetPolikliniklerList(ctx)`
+- `GetTipMerkezleriList(ctx)`
+- `GetToplumSagligiMerkezleriList(ctx)`
+- `GetVeremSavasDispanserleriList(ctx)`
+- `GetVeterinerliklerList(ctx)`
 
 ## Sosyal
 
-Kullanım: `izmirClient.Sosyal.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Sosyal`
 
-- `GetAileDayanismaMerkezleriList`
-- `GetCocukGenclikMerkezleriList`
-- `GetCocukYuvalariList`
-- `GetHuzurevleriList`
-- `GetToplumMerkezleriList`
-- `GetYetistirmeYurtlariList`
+- `GetAileDayanismaMerkezleriList(ctx)`
+- `GetCocukGenclikMerkezleriList(ctx)`
+- `GetCocukYuvalariList(ctx)`
+- `GetHuzurevleriList(ctx)`
+- `GetToplumMerkezleriList(ctx)`
+- `GetYetistirmeYurtlariList(ctx)`
 
 ## Spor
 
-Kullanım: `izmirClient.Spor.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Spor`
 
-- `GetHipodromList`
-- `GetSporSalonlariList`
-- `GetStadyumlarList`
-- `GetYuruyusYollari`
+- `GetHipodromList(ctx)`
+- `GetSporSalonlariList(ctx)`
+- `GetStadyumlarList(ctx)`
+- `GetYuruyusYollari(ctx)`
 
 ## Taksi
 
-Kullanım: `izmirClient.Taksi.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Taksi`
 
-- `GetDurakList`
+- `GetDurakList(ctx)`
 
 ## Tarihi
 
-Kullanım: `izmirClient.Tarihi.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Tarihi`
 
-- `GetAntikKentlerList`
-- `GetAntikKentYapilariList`
-- `GetKoskVeKonaklarList`
-- `GetKuleAnitHeykellerList`
-- `GetTarihiCarsiHanlarList`
-- `GetTarihiSuYapilariList`
-- `GetTarihiYapilarList`
+- `GetAntikKentlerList(ctx)`
+- `GetAntikKentYapilariList(ctx)`
+- `GetKoskVeKonaklarList(ctx)`
+- `GetKuleAnitHeykellerList(ctx)`
+- `GetTarihiCarsiHanlarList(ctx)`
+- `GetTarihiSuYapilariList(ctx)`
+- `GetTarihiYapilarList(ctx)`
 
 ## Trafik
 
-Kullanım: `izmirClient.Trafik.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Trafik`
 
-- `GetKameraList`
+- `GetKameraList(ctx)`
 
 ## Tramvay
 
-Kullanım: `izmirClient.Tramvay.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Tramvay`
 
-- `GetHatList`
-- `GetSeferList`
-- `GetIstasyonList`
-- `GetSeferSiklikList`
-- `GetPlanlananiSeferSayilari`
-- `GetDurakMesafeleri`
+- `GetHatList(ctx)`
+- `GetSeferList(ctx)`
+- `GetIstasyonList(ctx, seferId int)`
+- `GetSeferSiklikList(ctx, seferId int)`
+- `GetPlanlananiSeferSayilari(ctx)`
+- `GetDurakMesafeleri(ctx, hat string)` (hat değerleri: `karsiyaka`, `konak-sag`, `konak-sol`, `cigili`)
 
 ## Tren
 
-Kullanım: `izmirClient.Tren.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Tren`
 
-- `GetTrenGarlariList`
-- `GetHavaalaniList`
-- `GetOtobusTerminalleriList`
-- `GetAracMuayeneIstasyonlariList`
+- `GetTrenGarlariList(ctx)`
+- `GetHavaalaniList(ctx)`
+- `GetOtobusTerminalleriList(ctx)`
+- `GetAracMuayeneIstasyonlariList(ctx)`
 
 ## TuruncuCember
 
-Kullanım: `izmirClient.TuruncuCember.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.TuruncuCember`
 
-- `GetIsletmeler`
-- `GetIsletme`
-- `GetSayilar`
+- `GetIsletmeler(ctx)`
+- `GetIsletme(ctx, id int)`
+- `GetSayilar(ctx)`
 
 ## Tuvalet
 
-Kullanım: `izmirClient.Tuvalet.<MethodName>(ctx, opts)`
+İstemci alanı: `izmirClient.Tuvalet`
 
-- `GetAkilliTuvaletler`
-- `GetModulerTuvaletler`
+- `GetAkilliTuvaletler(ctx, opts CKANDatastoreSearchOptions)`
+- `GetModulerTuvaletler(ctx, opts CKANDatastoreSearchOptions)`
 
 ## Vapur
 
-Kullanım: `izmirClient.Vapur.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Vapur`
 
-- `GetHareketSaatleri`
-- `GetCalismaGunleri`
-- `GetHareketSaatleriByHat`
-- `GetIskeleList`
-- `GetDetayList`
+- `GetHareketSaatleri(ctx, kalkis, varis string, gunTipi int, detay int)`
+- `GetCalismaGunleri(ctx)`
+- `GetHareketSaatleriByHat(ctx, iskeleId string, gunId int)`
+- `GetIskeleList(ctx)`
+- `GetDetayList(ctx)`
 
 ## Wizmirnet
 
-Kullanım: `izmirClient.Wizmirnet.<MethodName>(ctx)`
+İstemci alanı: `izmirClient.Wizmirnet`
 
-- `GetList`
-
+- `GetList(ctx)`
