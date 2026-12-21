@@ -36,6 +36,10 @@ Kayıtları bir struct tipine çözmek için paket fonksiyonlarını kullanın:
 
 CKAN tabanlı İZUM, itfaiye istatistikleri ve tuvalet metotları `CKANDatastoreSearchOptions` ile tek sayfa döndürür. `Otopark.GetUcretler` de CKAN kullanır ve sayfalama için `limit` ile `offset` alır. Sonuçta kayıtlar `Records`, toplam kayıt sayısı `Total` alanındadır. Kaynak kimlikleri `endpoints.IzumHizVeSureResource` gibi sabitlerdir; tüm kayıtları dolaşmak veya tabloyu `DumpDatastore` ile indirmek için bunları kullanın.
 
+Sayfalama parametreleri negatif olamaz. `AllDatastoreRecords` varsayılan olarak 100 kayıtlık sayfaları `_id asc` sırasıyla getirir. Özel bir `Sort` belirtildiğinde, eşit değerli kayıtların sırasını belirlemek için sonuna `_id asc` eklenir. Bu sıralama değişmeyen tablolar için geçerlidir; tablo güncellenirken sonuçlar değişebilir. Yineleyici bağlam iptal edildiğinde yeni kayıt vermeyi durdurur ve bağlam hatasını bir kez döndürür. Eksik toplam, geçersiz sayfalama bilgisi veya bildirilen toplamdan önce boş sayfa hata oluşturur.
+
+Büyük tablolar için sayfalı yineleyiciyi tercih edin. `DumpDatastore` tüm tabloyu tek istekte belleğe alır. Ayrıntılar için [CKAN sayfalama ve bellek kullanımı](integration.md#ckan-sayfalama-ve-bellek-kullanımı) bölümüne bakın.
+
 ```go
 for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](ctx, izmirClient.Client, endpoints.TuvaletAkilliResource, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
 	if err != nil {
