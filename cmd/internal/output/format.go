@@ -6,18 +6,23 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strconv"
 	"strings"
 	"text/tabwriter"
+
+	"github.com/AtaCanYmc/izmir-open-data-go/core"
 )
 
 // Format controls CLI output serialization.
 type Format string
 
 const (
-	FormatTable  Format = "table"
-	FormatJSON   Format = "json"
-	FormatNDJSON Format = "ndjson"
-	FormatCSV    Format = "csv"
+	FormatTable    Format = "table"
+	FormatJSON     Format = "json"
+	FormatNDJSON   Format = "ndjson"
+	FormatCSV      Format = "csv"
+	FormatMarkdown Format = "markdown"
+	FormatGeoJSON  Format = "geojson"
 )
 
 // ParseFormat validates a format flag string.
@@ -31,8 +36,12 @@ func ParseFormat(s string) (Format, error) {
 		return FormatNDJSON, nil
 	case FormatCSV:
 		return FormatCSV, nil
+	case FormatMarkdown, "md":
+		return FormatMarkdown, nil
+	case FormatGeoJSON:
+		return FormatGeoJSON, nil
 	default:
-		return "", fmt.Errorf("unsupported format %q (valid: table, json, ndjson, csv)", s)
+		return "", fmt.Errorf("unsupported format %q (valid: table, json, ndjson, csv, markdown, geojson)", s)
 	}
 }
 
@@ -46,12 +55,87 @@ func Write(w io.Writer, format Format, v any) error {
 	case FormatNDJSON:
 		return writeNDJSON(w, v)
 	case FormatCSV:
-		return writeTabular(w, v, true)
+		return writeTabular(w, v, FormatCSV)
 	case FormatTable:
-		return writeTabular(w, v, false)
+		return writeTabular(w, v, FormatTable)
+	case FormatMarkdown:
+		return writeTabular(w, v, FormatMarkdown)
+	case FormatGeoJSON:
+		return writeGeoJSON(w, v)
 	default:
 		return fmt.Errorf("unsupported format %q", format)
 	}
+}
+
+// FilterAndProject applies optional --where (key=value) and --select (col1,col2)
+// filters to a JSON-serializable slice or object.
+func FilterAndProject(v any, where, selectCols string) (any, error) {
+	if strings.TrimSpace(where) == "" && strings.TrimSpace(selectCols) == "" {
+		return v, nil
+	}
+	norm, err := toNormalized(v)
+	if err != nil {
+		return nil, err
+	}
+	rows, isSlice := norm.([]any)
+	if !isSlice {
+		rows = []any{norm}
+	}
+
+	var filterKey, filterVal string
+	if w := strings.TrimSpace(where); w != "" {
+		k, val, ok := strings.Cut(w, "=")
+		if !ok || strings.TrimSpace(k) == "" {
+			return nil, fmt.Errorf("invalid --where %q (expected key=value)", where)
+		}
+		filterKey = strings.TrimSpace(k)
+		filterVal = strings.ToLower(strings.TrimSpace(val))
+	}
+
+	var cols []string
+	if s := strings.TrimSpace(selectCols); s != "" {
+		for _, c := range strings.Split(s, ",") {
+			if c = strings.TrimSpace(c); c != "" {
+				cols = append(cols, c)
+			}
+		}
+	}
+
+	out := make([]any, 0, len(rows))
+	for _, item := range rows {
+		m, ok := item.(map[string]any)
+		if !ok {
+			if filterKey == "" {
+				out = append(out, item)
+			}
+			continue
+		}
+		if filterKey != "" {
+			got := strings.ToLower(cellString(m[filterKey]))
+			if got != filterVal {
+				continue
+			}
+		}
+		if len(cols) > 0 {
+			proj := make(map[string]any, len(cols))
+			for _, c := range cols {
+				if val, exists := m[c]; exists {
+					proj[c] = val
+				}
+			}
+			out = append(out, proj)
+		} else {
+			out = append(out, m)
+		}
+	}
+
+	if !isSlice {
+		if len(out) == 0 {
+			return map[string]any{}, nil
+		}
+		return out[0], nil
+	}
+	return out, nil
 }
 
 func toNormalized(v any) (any, error) {
@@ -83,7 +167,7 @@ func writeNDJSON(w io.Writer, v any) error {
 	return enc.Encode(norm)
 }
 
-func writeTabular(w io.Writer, v any, asCSV bool) error {
+func writeTabular(w io.Writer, v any, mode Format) error {
 	norm, err := toNormalized(v)
 	if err != nil {
 		return err
@@ -120,7 +204,8 @@ func writeTabular(w io.Writer, v any, asCSV bool) error {
 	}
 	sort.Strings(cols)
 
-	if asCSV {
+	switch mode {
+	case FormatCSV:
 		cw := csv.NewWriter(w)
 		if err := cw.Write(cols); err != nil {
 			return err
@@ -136,18 +221,89 @@ func writeTabular(w io.Writer, v any, asCSV bool) error {
 		}
 		cw.Flush()
 		return cw.Error()
+	case FormatMarkdown:
+		fmt.Fprintf(w, "| %s |\n", strings.Join(cols, " | "))
+		sep := make([]string, len(cols))
+		for i := range sep {
+			sep[i] = "---"
+		}
+		fmt.Fprintf(w, "| %s |\n", strings.Join(sep, " | "))
+		for _, r := range rows {
+			rec := make([]string, len(cols))
+			for i, c := range cols {
+				rec[i] = strings.ReplaceAll(cellString(r[c]), "|", "\\|")
+			}
+			fmt.Fprintf(w, "| %s |\n", strings.Join(rec, " | "))
+		}
+		return nil
+	default:
+		tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
+		fmt.Fprintln(tw, strings.Join(cols, "\t"))
+		for _, r := range rows {
+			rec := make([]string, len(cols))
+			for i, c := range cols {
+				rec[i] = cellString(r[c])
+			}
+			fmt.Fprintln(tw, strings.Join(rec, "\t"))
+		}
+		return tw.Flush()
+	}
+}
+
+func writeGeoJSON(w io.Writer, v any) error {
+	norm, err := toNormalized(v)
+	if err != nil {
+		return err
+	}
+	var items []any
+	switch t := norm.(type) {
+	case []any:
+		items = t
+	case map[string]any:
+		if k, ok := t["kayitlar"].([]any); ok {
+			items = k
+		} else if k, ok := t["onemliyer"].([]any); ok {
+			items = k
+		} else {
+			items = []any{t}
+		}
 	}
 
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(tw, strings.Join(cols, "\t"))
-	for _, r := range rows {
-		rec := make([]string, len(cols))
-		for i, c := range cols {
-			rec[i] = cellString(r[c])
+	features := make([]core.GeoJSONFeature, 0, len(items))
+	for _, item := range items {
+		m, ok := item.(map[string]any)
+		if !ok {
+			continue
 		}
-		fmt.Fprintln(tw, strings.Join(rec, "\t"))
+		lat, okLat := extractCoord(m, "enlem", "ENLEM", "Enlem", "lat", "latitude", "KoorY")
+		lon, okLon := extractCoord(m, "boylam", "BOYLAM", "Boylam", "lon", "lng", "longitude", "KoorX")
+		if !okLat || !okLon {
+			continue
+		}
+		features = append(features, core.NewGeoJSONPointFeature(lat, lon, m))
 	}
-	return tw.Flush()
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	return enc.Encode(core.NewGeoJSONFeatureCollection(features...))
+}
+
+func extractCoord(m map[string]any, keys ...string) (float64, bool) {
+	for _, k := range keys {
+		v, ok := m[k]
+		if !ok || v == nil {
+			continue
+		}
+		switch n := v.(type) {
+		case float64:
+			return n, true
+		case string:
+			f, err := strconv.ParseFloat(strings.TrimSpace(strings.ReplaceAll(n, ",", ".")), 64)
+			if err == nil {
+				return f, true
+			}
+		}
+	}
+	return 0, false
 }
 
 func cellString(v any) string {

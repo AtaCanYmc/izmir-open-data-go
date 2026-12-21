@@ -37,6 +37,12 @@ type getPathInput struct {
 	Path string `json:"path" jsonschema:"Relative API path (e.g. izsu/subeler or AcikVeriIzsu/tarife-listesi)"`
 }
 
+type emptyInput struct{}
+
+type approachingBusesInput struct {
+	DurakID int `json:"durak_id" jsonschema:"ESHOT bus stop ID"`
+}
+
 func main() {
 	var (
 		httpAddr string
@@ -162,6 +168,54 @@ func newMCPServer(sdk *izmir.Izmir) *mcp.Server {
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in getPathInput) (*mcp.CallToolResult, any, error) {
 		res, err := client.GetOpenData[any](ctx, sdk.Client, in.Path, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		return jsonTextResult(res)
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "izmir_nobetci_eczaneler",
+		Description: "List currently on-duty (nöbetçi) pharmacies in İzmir.",
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ emptyInput) (*mcp.CallToolResult, any, error) {
+		res, err := sdk.Eczaneler.GetNobetciList(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+		return jsonTextResult(res)
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "izmir_yaklasan_otobusler",
+		Description: "List ESHOT buses approaching a given bus stop ID.",
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in approachingBusesInput) (*mcp.CallToolResult, any, error) {
+		res, err := sdk.Eshot.GetDuragaYaklasanOtobusList(ctx, in.DurakID)
+		if err != nil {
+			return nil, nil, err
+		}
+		return jsonTextResult(res)
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "izmir_baraj_durumu",
+		Description: "Fetch latest İzmir dam water volume, level, and occupancy rates.",
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ emptyInput) (*mcp.CallToolResult, any, error) {
+		res, err := sdk.Izsu.GetBarajSuDurumu(ctx, endpoints.IzsuBarajSuDurumuOptions{})
+		if err != nil {
+			return nil, nil, err
+		}
+		return jsonTextResult(res)
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "izmir_otopark_doluluk",
+		Description: "Fetch İzmir municipal car park capacities and live occupancy.",
+		Annotations: readOnly,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ emptyInput) (*mcp.CallToolResult, any, error) {
+		res, err := sdk.Otopark.GetList(ctx)
 		if err != nil {
 			return nil, nil, err
 		}

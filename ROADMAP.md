@@ -38,6 +38,7 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - API uyumluluk kontrolü (`apidiff.yml`), zamanlanmış canlı API testleri (`live-tests.yml`), CI kapsam çıktısı ve `cmd/` doğrulaması, `well-document-gate.yml` iş akışının commit SHA'sına sabitlenmesi.
 - Hedefli fuzz testleri (`FuzzParseRetryAfter`, `FuzzStreamCSV`) ve tekrarlanabilir CSV/CKAN performans ölçümleri (`BenchmarkStreamCSV`, `BenchmarkGetCSV`, `BenchmarkAllDatastoreRecords`).
 - Standart kütüphane tabanlı `log/slog` günlüğü (`client.WithLogger`), `ETag` önbellekleme (`client.NewETagTransport`), RFC 7946 `GeoJSON` yardımcıları (`core.NewGeoJSONFeatureCollection`) ve GitHub Packages (GHCR) konteyner yayın iş akışı (`Dockerfile`, `packages.yml`).
+- `izmir` CLI için `markdown` ve `geojson` çıktı biçimleri ile `--where` ve `--select` filtreleme; `izmir-mcp` için alan-odaklı araçlar (`izmir_nobetci_eczaneler`, `izmir_yaklasan_otobusler`, `izmir_baraj_durumu`, `izmir_otopark_doluluk`); etiket tabanlı GoReleaser iş akışı (`release.yml`) ve `docs/CLIENT.md`.
 
 ## Öncelik 1: Veri modeli ve tip güvenliği
 
@@ -52,8 +53,5 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 
 ## Öncelik 3: CLI, MCP ve ekosistem
 
-- `izmir` CLI için etkileşimli veri seti gezgini (`izmir browse`) ve alan bazlı filtreleme (`--where`, `--select`).
-- `izmir` CLI çıktılarına `geojson` ve `markdown` biçimlerinin eklenmesi.
-- `izmir-mcp` sunucusuna alan-odaklı yüksek seviyeli araçların eklenmesi (nöbetçi eczane, yaklaşan otobüs, baraj doluluk, otopark durumu) ve kaynak (MCP Resources) desteği.
-- GoReleaser yayın iş akışının etiket tabanlı otomatikleştirilmesi ve Homebrew tap doğrulaması.
-- `docs/CLIENT.md` ile Go, JS ve Python SDK belgelerinin tam yapısal eşitliğe getirilmesi.
+- `izmir` CLI için etkileşimli veri seti gezgini (`izmir browse`).
+- `izmir-mcp` sunucusuna MCP Resources desteği eklenmesi.

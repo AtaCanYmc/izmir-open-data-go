@@ -23,18 +23,30 @@ func main() {
 
 func newRootCmd() *cobra.Command {
 	var (
-		formatStr string
-		timeout   time.Duration
-		maxBytes  int64
+		formatStr  string
+		whereExpr  string
+		selectCols string
+		timeout    time.Duration
+		maxBytes   int64
 	)
 
 	root := &cobra.Command{
 		Use:   "izmir",
 		Short: "İzmir Büyükşehir Belediyesi Açık Veri CLI",
 	}
-	root.PersistentFlags().StringVarP(&formatStr, "format", "f", "table", "Output format: table, json, ndjson, csv")
+	root.PersistentFlags().StringVarP(&formatStr, "format", "f", "table", "Output format: table, json, ndjson, csv, markdown, geojson")
+	root.PersistentFlags().StringVar(&whereExpr, "where", "", "Filter rows by exact key=value match")
+	root.PersistentFlags().StringVar(&selectCols, "select", "", "Comma-separated list of fields to keep")
 	root.PersistentFlags().DurationVar(&timeout, "timeout", 30*time.Second, "Request timeout")
 	root.PersistentFlags().Int64Var(&maxBytes, "max-bytes", 10<<20, "Maximum response size in bytes")
+
+	writeOut := func(cmd *cobra.Command, f output.Format, v any) error {
+		filtered, err := output.FilterAndProject(v, whereExpr, selectCols)
+		if err != nil {
+			return err
+		}
+		return output.Write(cmd.OutOrStdout(), f, filtered)
+	}
 
 	newSDK := func() (*izmir.Izmir, output.Format, error) {
 		f, err := output.ParseFormat(formatStr)
@@ -70,7 +82,7 @@ func newRootCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return output.Write(cmd.OutOrStdout(), f, res)
+			return writeOut(cmd, f, res)
 		},
 	}
 	getCmd.Flags().BoolVar(&useOpenData, "opendata", false, "Query acikveriwapi.izmir.bel.tr instead of openapi.izmir.bel.tr/api")
@@ -105,7 +117,7 @@ func newRootCmd() *cobra.Command {
 			for i, p := range res.Results {
 				rows[i] = row{Name: p.Name, Title: p.Title, Resources: len(p.Resources)}
 			}
-			return output.Write(cmd.OutOrStdout(), f, rows)
+			return writeOut(cmd, f, rows)
 		},
 	}
 	searchCmd.Flags().IntVar(&searchRows, "rows", 20, "Number of results")
@@ -127,7 +139,7 @@ func newRootCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return output.Write(cmd.OutOrStdout(), f, pkg)
+			return writeOut(cmd, f, pkg)
 		},
 	}
 
@@ -153,7 +165,7 @@ func newRootCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return output.Write(cmd.OutOrStdout(), f, res.Records)
+			return writeOut(cmd, f, res.Records)
 		},
 	}
 	datastoreCmd.Flags().StringVar(&dsQuery, "q", "", "Full-text filter")
@@ -183,7 +195,7 @@ func newRootCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return output.Write(cmd.OutOrStdout(), f, map[string]int{
+			return writeOut(cmd, f, map[string]int{
 				"packages":      len(pkgs),
 				"organizations": len(orgs),
 				"tags":          len(tags),
@@ -232,7 +244,7 @@ func newRootCmd() *cobra.Command {
 					return err
 				}),
 			}
-			return output.Write(cmd.OutOrStdout(), f, results)
+			return writeOut(cmd, f, results)
 		},
 	}
 
