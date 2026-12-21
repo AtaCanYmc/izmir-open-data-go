@@ -50,10 +50,18 @@ func (e *PazarlarEndpoint) GetList(ctx context.Context) (*core.OnemliYerWrapper[
 
 // GetBalikHalFiyatlari fetches fish wholesale market prices for a given date (YYYY-MM-DD).
 func (e *PazarlarEndpoint) GetBalikHalFiyatlari(ctx context.Context, tarih string) (*HalFiyatResponse, error) {
-	return client.Get[*HalFiyatResponse](ctx, e.Client, "ibb/halfiyatlari/balik/"+tarih)
+	t, err := client.PathSegment(tarih)
+	if err != nil {
+		return nil, err
+	}
+	return client.Get[*HalFiyatResponse](ctx, e.Client, "ibb/halfiyatlari/balik/"+t)
 }
 
 // GetSebzeMeyveHalFiyatlari fetches vegetable and fruit wholesale market prices for a given date (YYYY-MM-DD).
 func (e *PazarlarEndpoint) GetSebzeMeyveHalFiyatlari(ctx context.Context, tarih string) (*HalFiyatResponse, error) {
-	return client.Get[*HalFiyatResponse](ctx, e.Client, "ibb/halfiyatlari/sebzemeyve/"+tarih)
+	t, err := client.PathSegment(tarih)
+	if err != nil {
+		return nil, err
+	}
+	return client.Get[*HalFiyatResponse](ctx, e.Client, "ibb/halfiyatlari/sebzemeyve/"+t)
 }
