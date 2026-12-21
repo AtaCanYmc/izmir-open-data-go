@@ -49,6 +49,38 @@ func TestRoutes(t *testing.T) {
 				return err
 			},
 		},
+		{
+			name:     "Itfaiye.GetGruplar",
+			wantPath: "/ibb/cbs/itfaiyegruplari",
+			call: func(ctx context.Context, c *client.Client) error {
+				_, err := NewItfaiyeEndpoint(c).GetGruplar(ctx)
+				return err
+			},
+		},
+		{
+			name:     "TuruncuCember.GetIsletmeler",
+			wantPath: "/ibb/turuncucember/isletmeler",
+			call: func(ctx context.Context, c *client.Client) error {
+				_, err := NewTuruncuCemberEndpoint(c).GetIsletmeler(ctx)
+				return err
+			},
+		},
+		{
+			name:     "TuruncuCember.GetIsletme",
+			wantPath: "/ibb/turuncucember/isletme/3",
+			call: func(ctx context.Context, c *client.Client) error {
+				_, err := NewTuruncuCemberEndpoint(c).GetIsletme(ctx, 3)
+				return err
+			},
+		},
+		{
+			name:     "TuruncuCember.GetSayilar",
+			wantPath: "/ibb/turuncucember/sayilar",
+			call: func(ctx context.Context, c *client.Client) error {
+				_, err := NewTuruncuCemberEndpoint(c).GetSayilar(ctx)
+				return err
+			},
+		},
 	}
 
 	for _, tt := range tests {

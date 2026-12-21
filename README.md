@@ -20,7 +20,7 @@
 
 ## Genel Bakış
 
-`izmir.New` tek bir istemci üzerinden 31 servis grubuna erişim sağlar. Kütüphane Go standart kütüphanesi dışında bağımlılık kullanmaz. İstek metotları `context.Context` alır.
+`izmir.New` tek bir istemci üzerinden 35 servis grubuna erişim sağlar. Kütüphane Go standart kütüphanesi dışında bağımlılık kullanmaz. İstek metotları `context.Context` alır.
 
 ## İçindekiler
 

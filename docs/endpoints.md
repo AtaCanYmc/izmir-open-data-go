@@ -34,6 +34,8 @@ Kayıtları bir struct tipine çözmek için paket fonksiyonlarını kullanın:
 - `endpoints.SearchDatastore[T](ctx, izmirClient.Client, resourceID, opts)`: tek sayfa.
 - `endpoints.AllDatastoreRecords[T](ctx, izmirClient.Client, resourceID, opts)`: tüm sayfaları dolaşan `iter.Seq2[T, error]`.
 
+CKAN tabanlı modüller (`Izum`, `Itfaiye`, `Tuvalet`) tek sayfa döndürür ve `CKANDatastoreSearchOptions` alır. Kaynak kimlikleri `endpoints.IzumHizVeSureResource` gibi sabitlerdir; tüm kayıtları dolaşmak veya tabloyu `DumpDatastore` ile indirmek için bunları kullanın.
+
 ```go
 for kayit, err := range endpoints.AllDatastoreRecords[Tuvalet](ctx, iz.Client, resourceID, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
 	if err != nil {
@@ -110,6 +112,14 @@ Kullanım: `izmirClient.Iklim.<MethodName>(ctx)`
 - `GetGunlukHavaKalitesiOlcumleri`
 - `GetHavaKalitesiIstasyonlari`
 
+## Itfaiye
+
+Kullanım: `izmirClient.Itfaiye.<MethodName>(ctx, ...)`
+
+- `GetGruplar`
+- `GetAcilMudahaleIstatistigi`
+- `GetEgitimHizmetleri`
+
 ## Izban
 
 Kullanım: `izmirClient.Izban.<MethodName>(ctx)`
@@ -138,6 +148,16 @@ Kullanım: `izmirClient.Izsu.<MethodName>(ctx)`
 Kullanım: `izmirClient.Iztek.<MethodName>(ctx)`
 
 - `GetAskidaIzmirimKartIstatistik`
+
+## Izum
+
+Kullanım: `izmirClient.Izum.<MethodName>(ctx, opts)`
+
+İZUM otoparkları için `Otopark.GetList`, trafik kameraları için `Trafik.GetKameraList` kullanın.
+
+- `GetAnaArterHizVeSure`
+- `GetVmsPanolari`
+- `GetAracSayimVerileri`
 
 ## Kamu
 
@@ -291,6 +311,21 @@ Kullanım: `izmirClient.Tren.<MethodName>(ctx)`
 - `GetHavaalaniList`
 - `GetOtobusTerminalleriList`
 - `GetAracMuayeneIstasyonlariList`
+
+## TuruncuCember
+
+Kullanım: `izmirClient.TuruncuCember.<MethodName>(ctx)`
+
+- `GetIsletmeler`
+- `GetIsletme`
+- `GetSayilar`
+
+## Tuvalet
+
+Kullanım: `izmirClient.Tuvalet.<MethodName>(ctx, opts)`
+
+- `GetAkilliTuvaletler`
+- `GetModulerTuvaletler`
 
 ## Vapur
 

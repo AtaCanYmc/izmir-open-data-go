@@ -4,7 +4,7 @@ Go client library for İzmir Metropolitan Municipality Open Data. No external de
 
 ## Layout
 
-- `izmir.go` — root package `izmir`. Facade `Izmir` struct + `New(opts ...client.ClientOption)` wires all 31 endpoint fields. Adding an endpoint requires a new file in `endpoints/` **and** adding field + constructor call here.
+- `izmir.go` — root package `izmir`. Facade `Izmir` struct + `New(opts ...client.ClientOption)` wires all 35 endpoint fields. Adding an endpoint requires a new file in `endpoints/` **and** adding field + constructor call here.
 - `endpoints/` — one file per service (`type XEndpoint struct { Client *client.Client }`), methods take `ctx context.Context` first. Turkish domain names; JSON tags mirror API casing exactly (e.g. `Adi`, `kayit_sayisi`, mixed PascalCase per upstream service). Nullable fields are pointers (`DefaultOnemliYer`, wrapper records).
 - `client/` — transport layer with three distinct backends on `Client`:
   - `Get[T]` → JSON from `BaseURL` (`openapi.izmir.bel.tr/api/`), supports `WithAPIKey` Bearer + `WithHTTPClient`.
