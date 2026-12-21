@@ -19,6 +19,12 @@ type VapurSeferSatiri struct {
 	Aciklama      string            `json:"Aciklama"`
 }
 
+// VapurGun is a day of the ferry timetable, used as gunTipi and gunId.
+type VapurGun struct {
+	GunID int    `json:"GunId"`
+	Gun   string `json:"Gun"`
+}
+
 type VapurHatti struct {
 	HatAdi         string             `json:"hatAdi"`
 	Iskeleler      []string           `json:"iskeleler"`
@@ -42,7 +48,9 @@ func NewVapurEndpoint(client *client.Client) *VapurEndpoint {
 	return &VapurEndpoint{Client: client}
 }
 
-func (e *VapurEndpoint) GetHareketSaatleri(ctx context.Context, kalkis, varis string, gunTipi int, detay int) (interface{}, error) {
+// GetHareketSaatleri fetches ferry timetables between two piers for a day
+// from GetCalismaGunleri.
+func (e *VapurEndpoint) GetHareketSaatleri(ctx context.Context, kalkis, varis string, gunTipi int, detay int) ([]VapurHatti, error) {
 	k, err := client.PathSegment(kalkis)
 	if err != nil {
 		return nil, err
@@ -52,11 +60,12 @@ func (e *VapurEndpoint) GetHareketSaatleri(ctx context.Context, kalkis, varis st
 		return nil, err
 	}
 	path := fmt.Sprintf("izdeniz/vapursaatleri/%s/%s/%d/%d", k, v, gunTipi, detay)
-	return client.Get[interface{}](ctx, e.Client, path)
+	return client.Get[[]VapurHatti](ctx, e.Client, path)
 }
 
-func (e *VapurEndpoint) GetCalismaGunleri(ctx context.Context) (interface{}, error) {
-	return client.Get[interface{}](ctx, e.Client, "izdeniz/gunler")
+// GetCalismaGunleri fetches the days of the ferry timetable.
+func (e *VapurEndpoint) GetCalismaGunleri(ctx context.Context) ([]VapurGun, error) {
+	return client.Get[[]VapurGun](ctx, e.Client, "izdeniz/gunler")
 }
 
 func (e *VapurEndpoint) GetHareketSaatleriByHat(ctx context.Context, iskeleId string, gunId int) ([]VapurHatti, error) {

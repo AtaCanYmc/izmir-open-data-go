@@ -87,6 +87,10 @@ Kullanım: `izmirClient.Egitim.<MethodName>(ctx)`
 Kullanım: `izmirClient.Eshot.<MethodName>(ctx)`
 
 - `GetHatlar`
+- `GetHareketSaatleri`
+- `GetDuraklar`
+- `GetHatGuzergahlari`
+- `GetBaglantiHatlari`
 - `GetDuragaYaklasanOtobusList`
 - `GetHattinYaklasanOtobusleri`
 - `GetHatOtobusKonumlari`
@@ -109,6 +113,7 @@ Kullanım: `izmirClient.Hizmet.<MethodName>(ctx)`
 
 Kullanım: `izmirClient.Iklim.<MethodName>(ctx)`
 
+- `GetGununHavaKalitesi`
 - `GetGunlukHavaKalitesiOlcumleri`
 - `GetHavaKalitesiIstasyonlari`
 
@@ -209,6 +214,7 @@ Kullanım: `izmirClient.Kutuphane.<MethodName>(ctx)`
 Kullanım: `izmirClient.Metro.<MethodName>(ctx)`
 
 - `GetIstasyonList`
+- `GetSeferSaatleri`
 - `GetDurakMesafeleri`
 
 ## Muhtarliklar

@@ -35,6 +35,11 @@ func NewIklimEndpoint(client *client.Client) *IklimEndpoint {
 	return &IklimEndpoint{Client: client}
 }
 
+// GetGununHavaKalitesi fetches the latest air quality measurements.
+func (e *IklimEndpoint) GetGununHavaKalitesi(ctx context.Context) ([]HavaKalitesiOlcum, error) {
+	return client.Get[[]HavaKalitesiOlcum](ctx, e.Client, "ibb/cevre/havadegerleri")
+}
+
 // GetGunlukHavaKalitesiOlcumleri fetches daily air quality measurements for a given date (YYYY-MM-DD).
 func (e *IklimEndpoint) GetGunlukHavaKalitesiOlcumleri(ctx context.Context, tarih string) ([]HavaKalitesiOlcum, error) {
 	t, err := client.PathSegment(tarih)

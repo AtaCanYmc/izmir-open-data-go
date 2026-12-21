@@ -58,3 +58,20 @@ func (e *MetroEndpoint) GetDurakMesafeleri(ctx context.Context) ([]MetroDurakMes
 	}
 	return results, nil
 }
+
+// MetroSeferSaati is one service-frequency band of the metro.
+type MetroSeferSaati struct {
+	SeferID int `json:"SeferId"`
+	// Aralik is the headway in minutes and may be fractional, such as 7.5.
+	Aralik         float64 `json:"Aralik"`
+	BaslangicSaati string  `json:"BaslangicSaati"`
+	BitisSaati     string  `json:"BitisSaati"`
+	Sira           int     `json:"Sira"`
+	// TarifeID is 1 for weekdays, 2 for Saturday and 3 for Sunday.
+	TarifeID int `json:"TarifeId"`
+}
+
+// GetSeferSaatleri fetches metro service frequencies.
+func (e *MetroEndpoint) GetSeferSaatleri(ctx context.Context) ([]MetroSeferSaati, error) {
+	return client.Get[[]MetroSeferSaati](ctx, e.Client, "metro/sefersaatleri")
+}
