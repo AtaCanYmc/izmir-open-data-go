@@ -94,11 +94,15 @@ func parseFlexInt(raw json.RawMessage, field string) (*int, error) {
 	return &n, nil
 }
 
-// OnemliYerWrapper represents a paginated response wrapper for important places.
+// OnemliYerWrapper represents a response wrapper for important places.
 //
 // The live CBS service sends records under "onemliyer" and the page size under
 // "sayfadaki_kayitsayisi"; the "kayitlar" and "sayfa_basina_kayit_sayisi" keys
 // are accepted too.
+//
+// Kayitlar holds every record. The service reports page fields such as a page
+// size of 10, but on 2026-12-21 it returned all records in one response and
+// ignored page query parameters, so callers need no paging.
 type OnemliYerWrapper[T any] struct {
 	KayitSayisi            int `json:"kayit_sayisi"`
 	SayfaNumarasi          int `json:"sayfa_numarasi"`
