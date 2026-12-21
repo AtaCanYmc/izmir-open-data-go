@@ -33,6 +33,22 @@ func TestRoutes(t *testing.T) {
 				return err
 			},
 		},
+		{
+			name:     "Izban.GetTarife httMi=0",
+			wantPath: "/izban/tutarhesaplama/1/2/0/false",
+			call: func(ctx context.Context, c *client.Client) error {
+				_, err := NewIzbanEndpoint(c).GetTarife(ctx, 1, 2, 0, 0)
+				return err
+			},
+		},
+		{
+			name:     "Izban.GetTarife httMi=1",
+			wantPath: "/izban/tutarhesaplama/1/30/1/true",
+			call: func(ctx context.Context, c *client.Client) error {
+				_, err := NewIzbanEndpoint(c).GetTarife(ctx, 1, 30, 1, 1)
+				return err
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -41,7 +57,8 @@ func TestRoutes(t *testing.T) {
 			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				gotPath = r.URL.Path
 				w.Header().Set("Content-Type", "application/json")
-				w.Write([]byte(`[]`))
+				// null decodes into every return type, so only the path is under test.
+				w.Write([]byte(`null`))
 			}))
 			defer srv.Close()
 
