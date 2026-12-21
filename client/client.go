@@ -110,7 +110,7 @@ func Get[T any](ctx context.Context, c *Client, path string) (T, error) {
 		return target, nil
 	}
 
-	if err := json.NewDecoder(resp.Body).Decode(&target); err != nil {
+	if err := decodeJSONBody(resp.Body, &target); err != nil {
 		return target, fmt.Errorf("failed to decode json response: %w", err)
 	}
 
@@ -148,7 +148,7 @@ func GetCKAN[T any](ctx context.Context, c *Client, action string, params map[st
 	defer resp.Body.Close()
 
 	var envelope ckanResponse
-	if err := json.NewDecoder(resp.Body).Decode(&envelope); err != nil {
+	if err := decodeJSONBody(resp.Body, &envelope); err != nil {
 		return target, fmt.Errorf("failed to decode CKAN json response: %w", err)
 	}
 
@@ -183,10 +183,20 @@ func GetCKANDump[T any](ctx context.Context, c *Client, resourceID string) (T, e
 	}
 	defer resp.Body.Close()
 
-	if err := json.NewDecoder(resp.Body).Decode(&target); err != nil {
+	if err := decodeJSONBody(resp.Body, &target); err != nil {
 		return target, fmt.Errorf("failed to decode CKAN dump: %w", err)
 	}
 	return target, nil
+}
+
+// decodeJSONBody reads through EOF before decoding, so a complete JSON value
+// followed by oversized or invalid trailing data cannot bypass the body limit.
+func decodeJSONBody(body io.Reader, target any) error {
+	data, err := io.ReadAll(body)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, target)
 }
 
 // openDataEnvelope holds the status fields that Open Data API responses
@@ -355,7 +365,7 @@ func (l *limitedBody) Read(p []byte) (int, error) {
 		return 0, ErrResponseTooLarge
 	}
 	// Read one byte past the limit so an exact-size body still succeeds.
-	if int64(len(p)) > l.remaining+1 {
+	if int64(len(p)) > l.remaining {
 		p = p[:l.remaining+1]
 	}
 	n, err := l.rc.Read(p)
