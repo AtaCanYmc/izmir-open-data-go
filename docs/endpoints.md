@@ -105,7 +105,14 @@ for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](c
 İstemci alanı: `izmirClient.Etkinlikler`
 
 - `GetList(ctx)`
-- `GetEtkinlikById(ctx, etkinlikId int)`
+- `GetEtkinlikById(ctx, etkinlikId int)` → `*IzmirEtkinlikDetay`
+
+`GetList`, etkinlikleri `IzmirEtkinlik` olarak listeler. Detay yanıtı,
+etkinlik merkezinin adres ve iletişim bilgilerini, açıklamaları ve
+`SeansListesi` alanındaki seans ve bilet bilgilerini içerir. Dönüş tipi
+v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
+`null` olarak döndürebilir. Ayrıntılar için
+[geçiş notlarına](migration-v0.2.0.md#etkinlik-detayları) bakın.
 
 ## Hizmet
 
