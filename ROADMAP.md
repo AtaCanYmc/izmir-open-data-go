@@ -8,24 +8,23 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - Otopark ve İZBAN sefer saatleri yollarının düzeltilmesi; `Tramvay.GetSeferList` kullanımdan kaldırıldı ([#6](https://github.com/AtaCanYmc/izmir-open-data-go/pull/6)).
 - CI biçimlendirme (gofmt) hatasının giderilmesi ([#2](https://github.com/AtaCanYmc/izmir-open-data-go/pull/2)).
 - Tramvay sefer sıklığında ondalıklı `Aralik` değerlerinin çözümlenmesi ([#7](https://github.com/AtaCanYmc/izmir-open-data-go/pull/7)).
-
-## Öncelik 0: Doğruluk
-
-- `Izban.GetTarife` son parametresinin API'nin beklediği `true`/`false` biçiminde gönderilmesi.
-- `Eshot.GetYakinDurakList` için koordinat sırasının, `inCoordSys`/`outCoordSys` parametrelerinin ve dizi yanıt tipinin düzeltilmesi.
+- `Izban.GetTarife` son parametresinin API'nin beklediği `true`/`false` biçiminde gönderilmesi ([#9](https://github.com/AtaCanYmc/izmir-open-data-go/pull/9)).
+- `Eshot.GetYakinDurakList` için koordinat sırasının, `inCoordSys`/`outCoordSys` parametrelerinin ve dizi yanıt tipinin düzeltilmesi ([#10](https://github.com/AtaCanYmc/izmir-open-data-go/pull/10)).
+- İstemcide ortak istek katmanı, `APIError` içinde hata gövdesi ve `Retry-After` bilgisi, yanıt boyutu sınırı ([#11](https://github.com/AtaCanYmc/izmir-open-data-go/pull/11)).
+- Yol parçalarının kaçışlanması ve doğrulanması (`..`, şema ve sorgu enjeksiyonuna karşı) ([#12](https://github.com/AtaCanYmc/izmir-open-data-go/pull/12)).
+- CI'da `-race`, `staticcheck`, `govulncheck`, en düşük ve güncel Go sürümleriyle test, sabitlenmiş Actions sürümleri ([#13](https://github.com/AtaCanYmc/izmir-open-data-go/pull/13)).
+- CKAN katalog ve datastore uç noktası, `iter.Seq2` tabanlı sayfalama ve datastore dökümü ([#14](https://github.com/AtaCanYmc/izmir-open-data-go/pull/14)).
+- CBS listelerinin tüm kayıtları tek yanıtta döndürdüğünün belgelenmesi ([#15](https://github.com/AtaCanYmc/izmir-open-data-go/pull/15)).
+- İZUM, İtfaiye, Turuncu Çember ve Tuvaletler modüllerinin eklenmesi ([#16](https://github.com/AtaCanYmc/izmir-open-data-go/pull/16)).
+- İsteğe bağlı yeniden deneme (`WithRetry`), 408, 429 ve 5xx yanıtlarında üstel geri çekilme, `Retry-After` ve `context` iptali desteği ([#17](https://github.com/AtaCanYmc/izmir-open-data-go/pull/17)).
+- Yeni Açık Veri API'si (`acikveriwapi.izmir.bel.tr`) desteği ve İZSU baraj durumunun bu servise taşınması, eksik İZSU metotlarının eklenmesi ([#18](https://github.com/AtaCanYmc/izmir-open-data-go/pull/18), [#19](https://github.com/AtaCanYmc/izmir-open-data-go/pull/19)).
+- Eksik ESHOT, Metro ve İklim metotlarının eklenmesi, `interface{}` döndüren metotların tiplenmesi ([#20](https://github.com/AtaCanYmc/izmir-open-data-go/pull/20)).
+- CSV dosyalarının akış halinde okunması, düzensiz satırların ve BOM'un işlenmesi, sayı dönüştürme hatalarının bildirilmesi ([#21](https://github.com/AtaCanYmc/izmir-open-data-go/pull/21)).
+- README, endpoint kataloğu, entegrasyon rehberi ve kullanım örneklerinin güncellenmesi ([#22](https://github.com/AtaCanYmc/izmir-open-data-go/pull/22)).
 
 ## Öncelik 1: Güvenilirlik ve kapsam
 
-- İstemcide ortak istek katmanı: hata gövdesi ve `Retry-After` bilgisinin `APIError` içinde taşınması, yanıt boyutu sınırı.
-- İsteğe bağlı yeniden deneme (`WithRetry`): 408, 429 ve 5xx yanıtlarında üstel geri çekilme, `context` iptaline uyum.
-- Yol parçalarının kaçışlanması ve doğrulanması (`..`, şema ve sorgu enjeksiyonuna karşı).
 - JS ve Python SDK'larıyla ortak `specs/api-contract.v1.json` sözleşme testleri.
-- Yeni Açık Veri API'si (`acikveriwapi.izmir.bel.tr`) desteği ve İZSU baraj durumunun bu servise taşınması.
-- CKAN katalog ve datastore uç noktası; sayfalama için `iter.Seq2` tabanlı yineleyici ve datastore dökümü.
-- CSV okumada akış (streaming) desteği, düzensiz satırlar, BOM temizleme ve sayı dönüştürme hatalarının bildirilmesi.
-- Eksik modüller: İZUM, İtfaiye, Turuncu Çember, Tuvaletler.
-- Eksik ESHOT, Metro ve İklim metotları; `interface{}` döndüren metotların tiplenmesi.
-- CI: `-race`, `staticcheck`, `govulncheck`, en düşük ve güncel Go sürümleriyle test, sabitlenmiş Actions sürümleri.
 
 ## Komut satırı aracı ve MCP sunucusu
 
