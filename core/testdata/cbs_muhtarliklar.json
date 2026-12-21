@@ -1,0 +1,44 @@
+{
+  "sayfadaki_kayitsayisi": 10,
+  "kayit_sayisi": 1297,
+  "sayfa_numarasi": 1,
+  "onemliyer": [
+    {
+      "ILCE": "KARABAĞLAR",
+      "KAPINO": "44",
+      "ENLEM": 38.36661488661,
+      "ACIKLAMA": "Muhtar Adı: Serhat TUĞRA",
+      "ILCEID": "19",
+      "MAHALLE": "ABDİ İPEKÇİ",
+      "MAHALLEID": null,
+      "ADI": "Abdi İpekçi Mahallesi Muhtarlığı",
+      "BOYLAM": 27.119590705264,
+      "YOL": "3694"
+    },
+    {
+      "ILCE": "SELÇUK",
+      "KAPINO": "13C",
+      "ENLEM": 37.948413681413,
+      "ACIKLAMA": "Muhtar Adı: Ramazan İĞNECİ",
+      "ILCEID": "10",
+      "MAHALLE": "ATATÜRK",
+      "MAHALLEID": null,
+      "ADI": "Acarlar Mahallesi Muhtarlığı",
+      "BOYLAM": 27.371980176114,
+      "YOL": "1014"
+    },
+    {
+      "ILCE": "BEYDAĞ",
+      "KAPINO": "12",
+      "ENLEM": 38.072619455529,
+      "ACIKLAMA": "Muhtar Adı: Mustafa BİLGİN",
+      "ILCEID": "993",
+      "MAHALLE": "ADAKÜRE",
+      "MAHALLEID": null,
+      "ADI": "Adaküre Mahallesi Muhtarlığı",
+      "BOYLAM": 28.201798620541,
+      "YOL": "BAŞARI"
+    }
+  ],
+  "toplam_sayfa_sayisi": 130
+}

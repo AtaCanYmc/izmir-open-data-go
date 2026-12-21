@@ -48,6 +48,9 @@ func TestLiveEndpoints(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Live request failed: %v", err)
 		}
+		if len(res.Kayitlar) == 0 {
+			t.Errorf("KayitSayisi = %d but no hospital records decoded", res.KayitSayisi)
+		}
 		t.Logf("Success! Found %d hospitals.", res.KayitSayisi)
 	})
 
@@ -67,6 +70,9 @@ func TestLiveEndpoints(t *testing.T) {
 		res, err := izmirClient.Muhtarliklar.GetList(ctx)
 		if err != nil {
 			t.Fatalf("Live request failed: %v", err)
+		}
+		if len(res.Kayitlar) == 0 {
+			t.Errorf("KayitSayisi = %d but no neighborhood headman records decoded", res.KayitSayisi)
 		}
 		t.Logf("Success! Found %d neighborhood headmen.", res.KayitSayisi)
 	})
