@@ -34,6 +34,11 @@ type Client struct {
 	// MaxResponseBytes caps how many bytes of a response body are read.
 	// Zero means no limit. A larger body fails with ErrResponseTooLarge.
 	MaxResponseBytes int64
+	// Retry controls retries of failed requests. The zero value disables them.
+	Retry RetryPolicy
+
+	// sleep waits between retries; tests replace it.
+	sleep func(ctx context.Context, d time.Duration) error
 }
 
 // ErrResponseTooLarge is returned when a response body is longer than
@@ -54,6 +59,13 @@ func WithAPIKey(apiKey string) ClientOption {
 func WithHTTPClient(client HTTPClient) ClientOption {
 	return func(c *Client) {
 		c.HTTPClient = client
+	}
+}
+
+// WithRetry enables retries of failed requests with p. See RetryPolicy.
+func WithRetry(p RetryPolicy) ClientOption {
+	return func(c *Client) {
+		c.Retry = p
 	}
 }
 
@@ -223,12 +235,34 @@ func GetCSV(ctx context.Context, c *Client, reqURL string, delimiter rune) ([]ma
 const maxErrorBody = 4 << 10
 
 // do sends a GET request and returns the response when its status is below
-// 400. The caller must close the body. withAuth adds the API key, which is
-// only sent to BaseURL; CKAN and file hosts never receive it.
+// 400, retrying as c.Retry allows. The caller must close the body. withAuth
+// adds the API key, which is only sent to BaseURL; CKAN and file hosts never
+// receive it.
 func (c *Client) do(ctx context.Context, reqURL string, withAuth bool) (*http.Response, error) {
+	for attempt := 0; ; attempt++ {
+		resp, err := c.doOnce(ctx, reqURL, withAuth)
+		if err == nil {
+			return resp, nil
+		}
+		delay, ok := c.Retry.next(ctx, attempt, err)
+		if !ok {
+			return nil, err
+		}
+		sleep := c.sleep
+		if sleep == nil {
+			sleep = sleepCtx
+		}
+		if serr := sleep(ctx, delay); serr != nil {
+			return nil, err
+		}
+	}
+}
+
+// doOnce makes a single request attempt.
+func (c *Client) doOnce(ctx context.Context, reqURL string, withAuth bool) (*http.Response, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("failed to create request: %w: %w", errBadRequest, err)
 	}
 	req.Header.Set("User-Agent", "izmir-open-data-go/"+Version)
 	if withAuth && c.APIKey != "" {

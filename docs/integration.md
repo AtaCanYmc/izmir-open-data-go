@@ -138,4 +138,22 @@ if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusTooManyRequests {
 }
 ```
 
+### Yeniden deneme
+
+Yeniden deneme varsayılan olarak kapalıdır. `client.WithRetry` ile açın:
+
+```go
+iz := izmir.New(client.WithRetry(client.RetryPolicy{
+	MaxRetries: 3,
+	BaseDelay:  500 * time.Millisecond,
+	MaxDelay:   10 * time.Second,
+}))
+```
+
+- Ağ hatalarından ve 408, 429, 500, 502, 503, 504 yanıtlarından sonra istek tekrarlanır. Diğer 4xx yanıtları ve çözümleme hataları hemen döner.
+- Bekleme süresi her denemede ikiye katlanan bir üst sınır içinde rastgele seçilir ve `MaxDelay` değerini aşmaz.
+- Sunucu `Retry-After` gönderirse o süre beklenir. Bu süre `MaxDelay` değerinden uzunsa hata beklemeden döner.
+- `context` iptal edildiğinde veya süresi dolduğunda bekleme durur ve son hata döner.
+- `http.Client.Timeout` her denemeye ayrı uygulanır. Toplam süreyi sınırlamak için `context.WithTimeout` kullanın.
+
 Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. Sınırı aşan yanıtlar `client.ErrResponseTooLarge` hatasıyla sonuçlanır. Varsayılan değer sıfırdır ve sınır uygulanmaz.
