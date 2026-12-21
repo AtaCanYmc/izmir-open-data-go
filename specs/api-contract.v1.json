@@ -7,12 +7,57 @@
   },
   "contracts": [
     {
-      "id": "plaj.getMaviBayrakliPlajlarList",
+      "id": "afetler.getAcilDurumToplanmaAlanlari",
       "backend": "openapi",
       "method": "GET",
-      "path": "/ibb/cbs/mavibayrakplajlar",
+      "path": "/ibb/cbs/afetaciltoplanmaalani",
       "contentType": "application/json; charset=utf-8",
-      "fixture": "{\"sayfadaki_kayitsayisi\":1,\"kayit_sayisi\":65,\"sayfa_numarasi\":1,\"onemliyer\":[{\"ILCE\":\"ALİAĞA\",\"ADI\":\"Ağapark Plajı\",\"ENLEM\":38.8384,\"BOYLAM\":26.9692}]}",
+      "fixture": "{\"sayfadaki_kayitsayisi\":1,\"kayit_sayisi\":1,\"sayfa_numarasi\":1,\"onemliyer\":[{\"ADI\":\"Konak Meydanı\",\"ENLEM\":38.4189,\"BOYLAM\":27.1287}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "bisim.getIstasyonList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/izulas/bisim/istasyonlar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"sayfadaki_kayitsayisi\":1,\"kayit_sayisi\":1,\"sayfa_numarasi\":1,\"onemliyer\":[{\"IstasyonAdi\":\"Konak\",\"Kapasite\":\"20\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "ckan.listPackages",
+      "backend": "ckan",
+      "method": "GET",
+      "path": "/package_list",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"success\":true,\"result\":[\"otoparklar\",\"eczaneler\"]}",
+      "expectMinItems": 2
+    },
+    {
+      "id": "cografi.getAdaYarimadaList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/adayarimada",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Yassıca Ada\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "eczaneler.getNobetciList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/nobetcieczaneler",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"Adi\":\"Konak Eczanesi\",\"Bolge\":\"Konak\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "egitim.getEngelliOkullariList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/engelliokullari",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Özel Eğitim Okulu\"}]}",
       "expectMinItems": 1
     },
     {
@@ -63,6 +108,60 @@
       "expectMinItems": 2
     },
     {
+      "id": "etkinlikler.getList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/kultursanat/etkinlikler",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"Id\":1,\"Adi\":\"Konser\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "hizmet.getHizmetNoktaList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/izbbhizmetnoktalari",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Hizmet Binası\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "iklim.getGununHavaKalitesi",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cevre/havadegerleri",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"IstasyonAdi\":\"Bornova\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "itfaiye.getGruplar",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/itfaiyegruplari",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Merkez İtfaiye\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "izban.getIstasyonList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/izban/istasyonlar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"IstasyonId\":1,\"IstasyonAdi\":\"Alsancak\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "izmirimkart.getDolumNoktalari",
+      "backend": "csv",
+      "method": "GET",
+      "path": "https://acikveri.bizizmir.com/dataset/a0bb148a-f1f0-4a68-a534-4a273573d132/resource/7a3efbec-fa4f-4b1e-9f9a-ac28f3608b40/download/izmirimkart-dolum-noktalari.csv",
+      "contentType": "text/csv; charset=utf-8",
+      "fixture": "ADDRESS;LONGITUDE;LATITUDE\nKonak;27.1287;38.4189\n",
+      "expectMinItems": 1
+    },
+    {
       "id": "izsu.getTarifeListesi",
       "backend": "opendata",
       "method": "GET",
@@ -87,6 +186,201 @@
       "path": "https://acikveri.bizizmir.com/dataset/3e30b1dd-af1b-4022-8746-87ef90c73b3c/resource/0c70a23a-b293-4906-a348-2cbd5be65d86/download/su-kayiplari-2019.csv",
       "contentType": "text/csv; charset=utf-8",
       "fixture": "YIL;ILCE;TEMIN_SERVIS_BAGLANTISI_KAYIP;FIZIKI_KAYIPLAR;IZINLI_TUKETIM;FATURALANMAYAN_IZINLI_TUKETIM;GELIR_GETIRMEYEN_SU_MIKTARI;FATURALANAN_OLCULMEYEN_KULLANIM;FATURALANMAYAN_OLCULMEYEN_KULLANIM;SAYACLARDAKI_OLCUM_HATASI;SISTEME_GIREN_SU_MIKTARI;FATURALANAN_OLCULEN_KULLANIM;IDARI_KAYIPLAR;IZINSIZ_TUKETIM;FATURALANAN_IZINLI_SU_TUKETIMI;FATURALANMAYAN_OLCULEN_KULLANIM;GELIR_GETIREN_SU_MIKTARI;DEPOLARDA_MEYDANA_GELEN_KACAK;SU_KAYIPLARI\n2019;ALİAĞA;1167899;1167899;3285437;49304;1225547;27622;35000;0;4461680;3208511;8344;8344;3236133;14304;3236133;0;1176243\n",
+      "expectMinItems": 1
+    },
+    {
+      "id": "iztek.getAskidaIzmirimKartIstatistik",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/iztek/askidaizmirimkart",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"ToplamBagisSayisi\":100}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "izum.getAnaArterHizVeSure",
+      "backend": "ckan",
+      "method": "GET",
+      "path": "/datastore_search",
+      "query": {
+        "resource_id": "a3bd880f-dfc6-4f65-bbfd-5fcc998268c3"
+      },
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"success\":true,\"result\":{\"resource_id\":\"a3bd880f-dfc6-4f65-bbfd-5fcc998268c3\",\"total\":1,\"records\":[{\"_id\":1}]}}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "kamu.getBankalarList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/bankalar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Banka\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "kutuphane.getKutuphanelerList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/kutuphaneler",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Kent Kütüphanesi\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "metro.getIstasyonList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/metro/istasyonlar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"IstasyonId\":1,\"Adi\":\"Fahrettin Altay\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "muhtarliklar.getList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/muhtarliklar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Alsancak Muhtarlığı\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "otopark.getList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/izum/otoparklar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"name\":\"Konak Katlı Otopark\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "pazarlar.getList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/pazaryerleri",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Bostanlı Pazarı\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "plaj.getMaviBayrakliPlajlarList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/mavibayrakplajlar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"sayfadaki_kayitsayisi\":1,\"kayit_sayisi\":65,\"sayfa_numarasi\":1,\"onemliyer\":[{\"ILCE\":\"ALİAĞA\",\"ADI\":\"Ağapark Plajı\",\"ENLEM\":38.8384,\"BOYLAM\":26.9692}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "saglik.getAcilYardimIstasyonlariList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/acilyardimistasyonu",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"112 İstasyonu\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "sosyal.getAileDayanismaMerkezleriList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/ailedayanismamerkezleri",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Dayanışma Merkezi\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "spor.getHipodromList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/hipodrom",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Şirinyer Hipodromu\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "taksi.getDurakList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/taksiduraklari",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Konak Taksi\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "tarihi.getAntikKentlerList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/antikkentler",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Efes\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "trafik.getKameraList",
+      "backend": "csv",
+      "method": "GET",
+      "path": "https://acikveri.bizizmir.com/dataset/a5cda2f2-ccbd-4fac-a4bb-c691abff28f1/resource/b91cb15d-05c6-45b7-8a75-48e030aad368/download/trafikkameralari.csv",
+      "contentType": "text/csv; charset=utf-8",
+      "fixture": "ADI;ENLEM;BOYLAM\nKonak;38.4189;27.1287\n",
+      "expectMinItems": 1
+    },
+    {
+      "id": "tramvay.getHatList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/tramvay/hatlar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"HatId\":1,\"Adi\":\"Konak Tramvayı\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "tren.getTrenGarlariList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/trengarlari",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Basmane Garı\"}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "turuncucember.getIsletmeler",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/turuncucember/isletmeler",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"Adi\":\"Örnek İşletme\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "tuvalet.getModulerTuvaletler",
+      "backend": "ckan",
+      "method": "GET",
+      "path": "/datastore_search",
+      "query": {
+        "resource_id": "8f6e905d-3f76-45e5-b52a-b89be7d4631b"
+      },
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"success\":true,\"result\":{\"resource_id\":\"8f6e905d-3f76-45e5-b52a-b89be7d4631b\",\"total\":1,\"records\":[{\"_id\":1}]}}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "vapur.getGunler",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/izdeniz/gunler",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"GunId\":1,\"GunAdi\":\"Hafta İçi\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "wizmirnet.getList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/wizmirnetnoktalari",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"kayit_sayisi\":1,\"onemliyer\":[{\"ADI\":\"Kordon Wi-Fi\"}]}",
       "expectMinItems": 1
     }
   ]

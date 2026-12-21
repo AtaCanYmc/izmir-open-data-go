@@ -14,6 +14,7 @@ import (
 
 	izmir "github.com/AtaCanYmc/izmir-open-data-go"
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
+	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
 )
 
 type apiContractSpec struct {
@@ -110,8 +111,32 @@ func TestAPIContractV1(t *testing.T) {
 
 func runContract(ctx context.Context, sdk *izmir.Izmir, id string) (int, error) {
 	switch id {
-	case "plaj.getMaviBayrakliPlajlarList":
-		res, err := sdk.Plaj.GetMaviBayrakliPlajlarList(ctx)
+	case "afetler.getAcilDurumToplanmaAlanlari":
+		res, err := sdk.Afetler.GetAcilDurumToplanmaAlanlari(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "bisim.getIstasyonList":
+		res, err := sdk.Bisim.GetIstasyonList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "ckan.listPackages":
+		res, err := sdk.CKAN.ListPackages(ctx, 0, 0)
+		return len(res), err
+	case "cografi.getAdaYarimadaList":
+		res, err := sdk.Cografi.GetAdaYarimadaList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "eczaneler.getNobetciList":
+		res, err := sdk.Eczaneler.GetNobetciList(ctx)
+		return len(res), err
+	case "egitim.getEngelliOkullariList":
+		res, err := sdk.Egitim.GetEngelliOkullariList(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -126,6 +151,30 @@ func runContract(ctx context.Context, sdk *izmir.Izmir, id string) (int, error) 
 	case "eshot.getBaglantiTipleri.json", "eshot.getBaglantiTipleri.csv":
 		res, err := sdk.Eshot.GetBaglantiTipleri(ctx)
 		return len(res), err
+	case "etkinlikler.getList":
+		res, err := sdk.Etkinlikler.GetList(ctx)
+		return len(res), err
+	case "hizmet.getHizmetNoktaList":
+		res, err := sdk.Hizmet.GetHizmetNoktaList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "iklim.getGununHavaKalitesi":
+		res, err := sdk.Iklim.GetGununHavaKalitesi(ctx)
+		return len(res), err
+	case "itfaiye.getGruplar":
+		res, err := sdk.Itfaiye.GetGruplar(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "izban.getIstasyonList":
+		res, err := sdk.Izban.GetIstasyonList(ctx)
+		return len(res), err
+	case "izmirimkart.getDolumNoktalari":
+		res, err := sdk.IzmirimKart.GetDolumNoktalari(ctx)
+		return len(res), err
 	case "izsu.getTarifeListesi":
 		res, err := sdk.Izsu.GetTarifeListesi(ctx)
 		return len(res), err
@@ -135,6 +184,114 @@ func runContract(ctx context.Context, sdk *izmir.Izmir, id string) (int, error) 
 	case "izsu.getSuKayiplari":
 		res, err := sdk.Izsu.GetSuKayiplari(ctx)
 		return len(res), err
+	case "iztek.getAskidaIzmirimKartIstatistik":
+		res, err := sdk.Iztek.GetAskidaIzmirimKartIstatistik(ctx)
+		if err != nil || res == nil {
+			return 0, err
+		}
+		return 1, nil
+	case "izum.getAnaArterHizVeSure":
+		res, err := sdk.Izum.GetAnaArterHizVeSure(ctx, endpoints.CKANDatastoreSearchOptions{})
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Records), nil
+	case "kamu.getBankalarList":
+		res, err := sdk.Kamu.GetBankalarList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "kutuphane.getKutuphanelerList":
+		res, err := sdk.Kutuphane.GetKutuphanelerList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "metro.getIstasyonList":
+		res, err := sdk.Metro.GetIstasyonList(ctx)
+		return len(res), err
+	case "muhtarliklar.getList":
+		res, err := sdk.Muhtarliklar.GetList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "otopark.getList":
+		res, err := sdk.Otopark.GetList(ctx)
+		return len(res), err
+	case "pazarlar.getList":
+		res, err := sdk.Pazarlar.GetList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "plaj.getMaviBayrakliPlajlarList":
+		res, err := sdk.Plaj.GetMaviBayrakliPlajlarList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "saglik.getAcilYardimIstasyonlariList":
+		res, err := sdk.Saglik.GetAcilYardimIstasyonlariList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "sosyal.getAileDayanismaMerkezleriList":
+		res, err := sdk.Sosyal.GetAileDayanismaMerkezleriList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "spor.getHipodromList":
+		res, err := sdk.Spor.GetHipodromList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "taksi.getDurakList":
+		res, err := sdk.Taksi.GetDurakList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "tarihi.getAntikKentlerList":
+		res, err := sdk.Tarihi.GetAntikKentlerList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "trafik.getKameraList":
+		res, err := sdk.Trafik.GetKameraList(ctx)
+		return len(res), err
+	case "tramvay.getHatList":
+		res, err := sdk.Tramvay.GetHatList(ctx)
+		return len(res), err
+	case "tren.getTrenGarlariList":
+		res, err := sdk.Tren.GetTrenGarlariList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
+	case "turuncucember.getIsletmeler":
+		res, err := sdk.TuruncuCember.GetIsletmeler(ctx)
+		return len(res), err
+	case "tuvalet.getModulerTuvaletler":
+		res, err := sdk.Tuvalet.GetModulerTuvaletler(ctx, endpoints.CKANDatastoreSearchOptions{})
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Records), nil
+	case "vapur.getGunler":
+		res, err := sdk.Vapur.GetCalismaGunleri(ctx)
+		return len(res), err
+	case "wizmirnet.getList":
+		res, err := sdk.Wizmirnet.GetList(ctx)
+		if err != nil {
+			return 0, err
+		}
+		return len(res.Kayitlar), nil
 	default:
 		return 0, os.ErrInvalid
 	}
