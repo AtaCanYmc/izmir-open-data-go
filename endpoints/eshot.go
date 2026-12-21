@@ -115,3 +115,140 @@ func (e *EshotEndpoint) GetYakinDurakList(ctx context.Context, enlem, boylam flo
 	q.Set("outCoordSys", "EPSG:4326")
 	return client.Get[[]EshotYakinDurak](ctx, e.Client, "ibb/cbs/noktayayakinduraklar?"+q.Encode())
 }
+
+// CSV sources of ESHOT bus data.
+const (
+	eshotHareketSaatleriCSV = "https://openfiles.izmir.bel.tr/211488/docs/eshot-otobus-hareketsaatleri.csv"
+	eshotDuraklarCSV        = "https://openfiles.izmir.bel.tr/211488/docs/eshot-otobus-duraklari.csv"
+	eshotHatGuzergahCSV     = "https://openfiles.izmir.bel.tr/211488/docs/eshot-otobus-hat-guzergahlari.csv"
+	eshotBaglantiHatCSV     = "https://openfiles.izmir.bel.tr/211488/docs/eshot-otobus-baglantili-hatlar.csv"
+)
+
+// EshotHareketSaati is one scheduled departure pair of a bus line.
+type EshotHareketSaati struct {
+	HatNo                 int
+	TarifeID              int
+	GidisSaati            string
+	DonusSaati            string
+	Sira                  int
+	GidisEngelliDestegi   bool
+	DonusEngelliDestegi   bool
+	BisikletliGidis       bool
+	BisikletliDonus       bool
+	GidisElektrikliOtobus bool
+	DonusElektrikliOtobus bool
+}
+
+// EshotDurak is a bus stop from the stop list.
+type EshotDurak struct {
+	DurakID  int
+	DurakAdi string
+	Enlem    float64
+	Boylam   float64
+	// DuraktanGecenHatlar lists line numbers joined by "-", such as "29-30".
+	DuraktanGecenHatlar string
+}
+
+// EshotHatGuzergah is one point of a bus line route.
+type EshotHatGuzergah struct {
+	HatNo int
+	// Yon is 1 for the outbound and 2 for the return direction.
+	Yon    int
+	Boylam float64
+	Enlem  float64
+}
+
+// EshotBaglantiHat is a bus line that connects to another mode of transport.
+type EshotBaglantiHat struct {
+	// BaglantiTipID is 1 metro, 2 İZBAN, 3 ferry, 4 airport, 5 bus terminal.
+	BaglantiTipID    int
+	HatNo            int
+	HatAdi           string
+	GuzergahAciklama string
+	Aciklama         string
+	HatBaslangic     string
+	HatBitis         string
+	// GidisCalismaSaati is a range such as "06:00 - 23:00".
+	GidisCalismaSaati string
+	DonusCalismaSaati string
+}
+
+// GetHareketSaatleri fetches the scheduled departures of all bus lines (CSV,
+// about 5 MB).
+func (e *EshotEndpoint) GetHareketSaatleri(ctx context.Context) ([]EshotHareketSaati, error) {
+	records, err := client.GetCSV(ctx, e.Client, eshotHareketSaatleriCSV, ';')
+	if err != nil {
+		return nil, err
+	}
+	return mapCSV(records, func(r *csvRow) EshotHareketSaati {
+		return EshotHareketSaati{
+			HatNo:                 r.int("HAT_NO"),
+			TarifeID:              r.int("TARIFE_ID"),
+			GidisSaati:            r.str("GIDIS_SAATI"),
+			DonusSaati:            r.str("DONUS_SAATI"),
+			Sira:                  r.int("SIRA"),
+			GidisEngelliDestegi:   r.bool("GIDIS_ENGELLI_DESTEGI"),
+			DonusEngelliDestegi:   r.bool("DONUS_ENGELLI_DESTEGI"),
+			BisikletliGidis:       r.bool("BISIKLETLI_GIDIS"),
+			BisikletliDonus:       r.bool("BISIKLETLI_DONUS"),
+			GidisElektrikliOtobus: r.bool("GIDIS_ELEKTRIKLI_OTOBUS"),
+			DonusElektrikliOtobus: r.bool("DONUS_ELEKTRIKLI_OTOBUS"),
+		}
+	})
+}
+
+// GetDuraklar fetches all bus stops (CSV).
+func (e *EshotEndpoint) GetDuraklar(ctx context.Context) ([]EshotDurak, error) {
+	records, err := client.GetCSV(ctx, e.Client, eshotDuraklarCSV, ';')
+	if err != nil {
+		return nil, err
+	}
+	return mapCSV(records, func(r *csvRow) EshotDurak {
+		return EshotDurak{
+			DurakID:             r.int("DURAK_ID"),
+			DurakAdi:            r.str("DURAK_ADI"),
+			Enlem:               r.float("ENLEM"),
+			Boylam:              r.float("BOYLAM"),
+			DuraktanGecenHatlar: r.str("DURAKTAN_GECEN_HATLAR"),
+		}
+	})
+}
+
+// GetHatGuzergahlari fetches the route points of all bus lines (CSV, about
+// 13 MB and 570,000 rows).
+func (e *EshotEndpoint) GetHatGuzergahlari(ctx context.Context) ([]EshotHatGuzergah, error) {
+	records, err := client.GetCSV(ctx, e.Client, eshotHatGuzergahCSV, ';')
+	if err != nil {
+		return nil, err
+	}
+	return mapCSV(records, func(r *csvRow) EshotHatGuzergah {
+		return EshotHatGuzergah{
+			HatNo:  r.int("HAT_NO"),
+			Yon:    r.int("YON"),
+			Boylam: r.float("BOYLAM"),
+			Enlem:  r.float("ENLEM"),
+		}
+	})
+}
+
+// GetBaglantiHatlari fetches bus lines that connect to metro, İZBAN, ferries,
+// the airport or the bus terminal (CSV).
+func (e *EshotEndpoint) GetBaglantiHatlari(ctx context.Context) ([]EshotBaglantiHat, error) {
+	records, err := client.GetCSV(ctx, e.Client, eshotBaglantiHatCSV, ';')
+	if err != nil {
+		return nil, err
+	}
+	return mapCSV(records, func(r *csvRow) EshotBaglantiHat {
+		return EshotBaglantiHat{
+			BaglantiTipID:     r.int("BAGLANTI_TIP_ID"),
+			HatNo:             r.int("HAT_NO"),
+			HatAdi:            r.str("HAT_ADI"),
+			GuzergahAciklama:  r.str("GUZERGAH_ACIKLAMA"),
+			Aciklama:          r.str("ACIKLAMA"),
+			HatBaslangic:      r.str("HAT_BASLANGIC"),
+			HatBitis:          r.str("HAT_BITIS"),
+			GidisCalismaSaati: r.str("GIDIS_CALISMA_SAATI"),
+			DonusCalismaSaati: r.str("DONUS_CALISMA_SAATI"),
+		}
+	})
+}

@@ -41,6 +41,25 @@ type IzbanDurakMesafesi struct {
 }
 
 // IzbanEndpoint contains IZBAN related API methods.
+// IzbanIstasyon is an İZBAN station. Coordinates are sent as strings.
+type IzbanIstasyon struct {
+	IstasyonID     int    `json:"IstasyonId"`
+	IstasyonAdi    string `json:"IstasyonAdi"`
+	IstasyonSirasi int    `json:"IstasyonSirasi"`
+	Enlem          string `json:"Enlem"`
+	Boylam         string `json:"Boylam"`
+}
+
+// IzbanSeferSaati is one departure between two İZBAN stations.
+type IzbanSeferSaati struct {
+	HareketIstasyonID  int    `json:"HareketIstasyonId"`
+	HareketIstasyonAdi string `json:"HareketIstasyonAdi"`
+	VarisIstasyonID    int    `json:"VarisIstasyonId"`
+	VarisIstasyonAdi   string `json:"VarisIstasyonAdi"`
+	HareketSaati       string `json:"HareketSaati"`
+	VarisSaati         string `json:"VarisSaati"`
+}
+
 type IzbanEndpoint struct {
 	Client *client.Client
 }
@@ -60,14 +79,14 @@ func (e *IzbanEndpoint) GetTarife(ctx context.Context, binisIstasyonuId, inisIst
 }
 
 // GetIstasyonList fetches the list of IZBAN stations.
-func (e *IzbanEndpoint) GetIstasyonList(ctx context.Context) (interface{}, error) {
-	return client.Get[interface{}](ctx, e.Client, "izban/istasyonlar")
+func (e *IzbanEndpoint) GetIstasyonList(ctx context.Context) ([]IzbanIstasyon, error) {
+	return client.Get[[]IzbanIstasyon](ctx, e.Client, "izban/istasyonlar")
 }
 
 // GetHareketSaatleri fetches departure times between two IZBAN stations.
-func (e *IzbanEndpoint) GetHareketSaatleri(ctx context.Context, kalkisIstasyonId, varisIstasyonId int) (interface{}, error) {
+func (e *IzbanEndpoint) GetHareketSaatleri(ctx context.Context, kalkisIstasyonId, varisIstasyonId int) ([]IzbanSeferSaati, error) {
 	path := fmt.Sprintf("izban/sefersaatleri/%d/%d", kalkisIstasyonId, varisIstasyonId)
-	return client.Get[interface{}](ctx, e.Client, path)
+	return client.Get[[]IzbanSeferSaati](ctx, e.Client, path)
 }
 
 // GetDurakMesafeleri fetches distances between stations (CSV).

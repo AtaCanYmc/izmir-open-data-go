@@ -2,7 +2,6 @@ package endpoints
 
 import (
 	"context"
-	"strconv"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
@@ -94,12 +93,41 @@ func (e *OtoparkEndpoint) GetList(ctx context.Context) ([]OtoparkBilgisi, error)
 	return client.Get[[]OtoparkBilgisi](ctx, e.Client, "ibb/izum/otoparklar")
 }
 
-// GetUcretler fetches Izmir parking fees using CKAN datastore search.
-func (e *OtoparkEndpoint) GetUcretler(ctx context.Context, limit int, offset int) (map[string]interface{}, error) {
-	params := map[string]string{
-		"resource_id": "b45d2e9f-f258-476e-a12d-d0ff62471ee0",
-		"limit":       strconv.Itoa(limit),
-		"offset":      strconv.Itoa(offset),
-	}
-	return client.GetCKAN[map[string]interface{}](ctx, e.Client, "datastore_search", params)
+// OtoparkUcretResource is the CKAN resource ID of parking fees.
+const OtoparkUcretResource = "b45d2e9f-f258-476e-a12d-d0ff62471ee0"
+
+// OtoparkUcreti holds the fees of one parking lot in Turkish lira. A nil
+// value means the lot has no fee for that period. The upstream columns are
+// labels such as "0-2 saat", kept here as JSON tags.
+type OtoparkUcreti struct {
+	ID                         int      `json:"_id"`
+	OtoparkAdi                 string   `json:"Otopark / Fiyat"`
+	Saat0_1                    *float64 `json:"0-1 Saat"`
+	Saat0_2                    *float64 `json:"0-2 saat"`
+	Saat2_4                    *float64 `json:"2-4 saat"`
+	Saat4_6                    *float64 `json:"4-6 saat"`
+	Saat0_3                    string   `json:"0-3 saat"`
+	Saat0_6                    *float64 `json:"0-6 saat"`
+	Saat3_6                    string   `json:"3-6 saat"`
+	Saat6_12                   *float64 `json:"6-12 saat"`
+	Saat1_12                   *float64 `json:"1-12 saat"`
+	Saat0_12                   *float64 `json:"0-12 saat"`
+	Saat12_24                  *float64 `json:"12-24 saat"`
+	Saat0_24                   *float64 `json:"0-24 saat"`
+	Motosiklet0_12             *float64 `json:"0-12 Saat(Motosiklet )"`
+	Motosiklet12_24            *float64 `json:"12-24 Saat(Motosiklet )"`
+	Motosiklet0_24             *float64 `json:"0-24 Saat(Motosiklet )"`
+	KayipBilet                 *float64 `json:"Kayıp Bilet"`
+	AylikAboneUcreti           *float64 `json:"Aylık Abone Ücreti"`
+	AylikAlanAbonelikUcreti    *float64 `json:"Aylık Alan Abonelik Ücreti"`
+	MotosikletAylikAboneUcreti *float64 `json:"Motosiklet Aylık Abone Ücreti"`
+	Engelli0_12                *float64 `json:"0-12 Saat(Engelli Aracı )"`
+	Engelli12_24               *float64 `json:"12-24 Saat(Engelli Aracı )"`
+	Engelli0_24                *float64 `json:"0-24 Saat(Engelli Aracı )"`
+}
+
+// GetUcretler fetches one page of parking fees from the CKAN datastore.
+// A zero limit uses the portal default of 100.
+func (e *OtoparkEndpoint) GetUcretler(ctx context.Context, limit int, offset int) (*CKANDatastoreSearchResult[OtoparkUcreti], error) {
+	return SearchDatastore[OtoparkUcreti](ctx, e.Client, OtoparkUcretResource, CKANDatastoreSearchOptions{Limit: limit, Offset: offset})
 }
