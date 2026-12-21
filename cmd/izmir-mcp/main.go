@@ -222,7 +222,74 @@ func newMCPServer(sdk *izmir.Izmir) *mcp.Server {
 		return jsonTextResult(res)
 	})
 
+	server.AddResource(&mcp.Resource{
+		URI:         "izmir://catalog/summary",
+		Name:        "CKAN Catalog Summary",
+		Description: "Live counts of İzmir Open Data CKAN packages, organizations, and tags.",
+		MIMEType:    "application/json",
+	}, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+		pkgs, err := sdk.CKAN.ListPackages(ctx, 0, 0)
+		if err != nil {
+			return nil, err
+		}
+		orgs, err := sdk.CKAN.ListOrganizations(ctx)
+		if err != nil {
+			return nil, err
+		}
+		tags, err := sdk.CKAN.ListTags(ctx, "")
+		if err != nil {
+			return nil, err
+		}
+		return jsonResourceResult(req.Params.URI, map[string]int{
+			"packages":      len(pkgs),
+			"organizations": len(orgs),
+			"tags":          len(tags),
+		})
+	})
+
+	server.AddResource(&mcp.Resource{
+		URI:         "izmir://baraj/durum",
+		Name:        "İzmir Dam Water Status",
+		Description: "Latest dam water volume, level, and occupancy percentages from İZSU.",
+		MIMEType:    "application/json",
+	}, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+		res, err := sdk.Izsu.GetBarajSuDurumu(ctx, endpoints.IzsuBarajSuDurumuOptions{})
+		if err != nil {
+			return nil, err
+		}
+		return jsonResourceResult(req.Params.URI, res)
+	})
+
+	server.AddResource(&mcp.Resource{
+		URI:         "izmir://eczaneler/nobetci",
+		Name:        "İzmir On-Duty Pharmacies",
+		Description: "Currently on-duty (nöbetçi) pharmacies across İzmir.",
+		MIMEType:    "application/json",
+	}, func(ctx context.Context, req *mcp.ReadResourceRequest) (*mcp.ReadResourceResult, error) {
+		res, err := sdk.Eczaneler.GetNobetciList(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return jsonResourceResult(req.Params.URI, res)
+	})
+
 	return server
+}
+
+func jsonResourceResult(uri string, v any) (*mcp.ReadResourceResult, error) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return nil, err
+	}
+	return &mcp.ReadResourceResult{
+		Contents: []*mcp.ResourceContents{
+			{
+				URI:      uri,
+				MIMEType: "application/json",
+				Text:     string(b),
+			},
+		},
+	}, nil
 }
 
 func jsonTextResult(v any) (*mcp.CallToolResult, any, error) {

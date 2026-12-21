@@ -19,7 +19,9 @@ Prebuilt binaries for Linux, macOS, and Windows are configured via `.goreleaser.
 
 | Flag | Short | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--format` | `-f` | `table` | Output format: `table`, `json`, `ndjson`, `csv`. |
+| `--format` | `-f` | `table` | Output format: `table`, `json`, `ndjson`, `csv`, `markdown`, `geojson`. |
+| `--where` | | `""` | Filter rows by exact `key=value` match. |
+| `--select` | | `""` | Comma-separated list of fields to keep. |
 | `--timeout` | | `30s` | Per-request timeout duration. |
 | `--max-bytes` | | `10485760` | Maximum response body size in bytes (10 MiB). |
 
@@ -29,6 +31,7 @@ Prebuilt binaries for Linux, macOS, and Windows are configured via `.goreleaser.
 | :--- | :--- | :--- | :--- |
 | `izmir get` | `<path>` | `--opendata` | Fetch JSON from `openapi.izmir.bel.tr/api/<path>` or `acikveriwapi.izmir.bel.tr/<path>`. |
 | `izmir search` | `<query>` | `--rows`, `--start` | Search CKAN catalog datasets. |
+| `izmir browse` | | `--limit`, `--org` | Browse recently updated CKAN datasets, optionally by organization. |
 | `izmir inspect` | `<package-id>` | | Inspect a CKAN dataset and its resources. |
 | `izmir datastore` | `<resource-id>` | `--q`, `--limit`, `--offset` | Query rows from a CKAN datastore resource. |
 | `izmir stats` | | | Print CKAN package, organization, and tag counts. |

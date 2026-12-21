@@ -39,6 +39,7 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - Hedefli fuzz testleri (`FuzzParseRetryAfter`, `FuzzStreamCSV`) ve tekrarlanabilir CSV/CKAN performans ölçümleri (`BenchmarkStreamCSV`, `BenchmarkGetCSV`, `BenchmarkAllDatastoreRecords`).
 - Standart kütüphane tabanlı `log/slog` günlüğü (`client.WithLogger`), `ETag` önbellekleme (`client.NewETagTransport`), RFC 7946 `GeoJSON` yardımcıları (`core.NewGeoJSONFeatureCollection`) ve GitHub Packages (GHCR) konteyner yayın iş akışı (`Dockerfile`, `packages.yml`).
 - `izmir` CLI için `markdown` ve `geojson` çıktı biçimleri ile `--where` ve `--select` filtreleme; `izmir-mcp` için alan-odaklı araçlar (`izmir_nobetci_eczaneler`, `izmir_yaklasan_otobusler`, `izmir_baraj_durumu`, `izmir_otopark_doluluk`); etiket tabanlı GoReleaser iş akışı (`release.yml`) ve `docs/CLIENT.md`.
+- `izmir browse` komutu ve `izmir-mcp` MCP Resources (`izmir://catalog/summary`, `izmir://baraj/durum`, `izmir://eczaneler/nobetci`).
 
 ## Öncelik 1: Veri modeli ve tip güvenliği
 
@@ -50,8 +51,3 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 ## Öncelik 2: İstemci ergonomisi ve gözlemlenebilirlik
 
 - Yüksek hacimli CKAN ve CSV akışlarında eşzamanlı sayfa/satır işleme örnekleri ve bellek profili ölçümleri.
-
-## Öncelik 3: CLI, MCP ve ekosistem
-
-- `izmir` CLI için etkileşimli veri seti gezgini (`izmir browse`).
-- `izmir-mcp` sunucusuna MCP Resources desteği eklenmesi.
