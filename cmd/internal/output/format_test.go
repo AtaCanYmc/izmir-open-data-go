@@ -55,4 +55,33 @@ func TestWriteFormats(t *testing.T) {
 	if !strings.Contains(buf.String(), "id") || !strings.Contains(buf.String(), "Bornova") {
 		t.Fatalf("table output = %q", buf.String())
 	}
+
+	buf.Reset()
+	if err := Write(&buf, FormatMarkdown, rows); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(buf.String(), "| id | name |") || !strings.Contains(buf.String(), "| 1 | Konak |") {
+		t.Fatalf("markdown output = %q", buf.String())
+	}
+
+	geoRows := []map[string]any{{"name": "Konak", "enlem": 38.4237, "boylam": 27.1428}}
+	buf.Reset()
+	if err := Write(&buf, FormatGeoJSON, geoRows); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(buf.String(), `"FeatureCollection"`) || !strings.Contains(buf.String(), "27.1428") {
+		t.Fatalf("geojson output = %q", buf.String())
+	}
+
+	filtered, err := FilterAndProject(rows, "name=Konak", "name")
+	if err != nil {
+		t.Fatal(err)
+	}
+	buf.Reset()
+	if err := Write(&buf, FormatCSV, filtered); err != nil {
+		t.Fatal(err)
+	}
+	if buf.String() != "name\nKonak\n" {
+		t.Fatalf("filtered csv = %q", buf.String())
+	}
 }
