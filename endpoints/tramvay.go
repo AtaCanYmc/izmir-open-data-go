@@ -93,31 +93,28 @@ func (e *TramvayEndpoint) GetPlanlananiSeferSayilari(ctx context.Context) ([]map
 }
 
 func (e *TramvayEndpoint) GetDurakMesafeleri(ctx context.Context, hat string) ([]TramvayDurakMesafesi, error) {
-	urls := map[string]string{
-		"karsiyaka": "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/45d03ae3-f928-441f-bed3-e26c5edd9f42/download/tramvay-karsiyaka-durak-mesafeleri.csv",
-		"konak-sag": "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/32930780-fd3a-4b9d-a1b5-a299440a1d6c/download/tramvay-konak-durak-mesafeleri-sag.csv",
-		"konak-sol": "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/33480acc-873b-43e5-aa3d-2bd6d5fb2134/download/tramvay-konak-durak-mesafeleri-sol.csv",
-		"cigili":    "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/b29426e4-39ae-4b89-8bbd-be6104161fb7/download/tramvay-cigili-durak-mesafeleri.csv",
+	// The Çiğli file is comma-delimited, the others use semicolons.
+	sources := map[string]struct {
+		url   string
+		delim rune
+	}{
+		"karsiyaka": {"https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/45d03ae3-f928-441f-bed3-e26c5edd9f42/download/tramvay-karsiyaka-durak-mesafeleri.csv", ';'},
+		"konak-sag": {"https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/32930780-fd3a-4b9d-a1b5-a299440a1d6c/download/tramvay-konak-durak-mesafeleri-sag.csv", ';'},
+		"konak-sol": {"https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/33480acc-873b-43e5-aa3d-2bd6d5fb2134/download/tramvay-konak-durak-mesafeleri-sol.csv", ';'},
+		"cigili":    {"https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/b29426e4-39ae-4b89-8bbd-be6104161fb7/download/tramvay-cigili-durak-mesafeleri.csv", ','},
 	}
 
-	url, ok := urls[hat]
+	src, ok := sources[hat]
 	if !ok {
 		return nil, fmt.Errorf("invalid hat type")
 	}
 
-	records, err := client.GetCSV(ctx, e.Client, url, ';')
-	if err != nil {
-		return nil, err
-	}
-
-	var results []TramvayDurakMesafesi
-	for _, rec := range records {
-		results = append(results, TramvayDurakMesafesi{
-			IstasyonId:     rec["ISTASYON_ID"],
-			IstasyonAdi:    rec["ISTASYON_ADI"],
-			IstasyonSirasi: rec["ISTASYON_SIRASI"],
-			Mesafe:         rec["MESAFE"],
-		})
-	}
-	return results, nil
+	return fetchCSV(ctx, e.Client, src.url, src.delim, func(r *csvRow) TramvayDurakMesafesi {
+		return TramvayDurakMesafesi{
+			IstasyonId:     r.str("ISTASYON_ID"),
+			IstasyonAdi:    r.str("ISTASYON_ADI"),
+			IstasyonSirasi: r.str("ISTASYON_SIRASI"),
+			Mesafe:         r.str("MESAFE"),
+		}
+	})
 }

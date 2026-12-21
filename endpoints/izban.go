@@ -92,19 +92,12 @@ func (e *IzbanEndpoint) GetHareketSaatleri(ctx context.Context, kalkisIstasyonId
 // GetDurakMesafeleri fetches distances between stations (CSV).
 func (e *IzbanEndpoint) GetDurakMesafeleri(ctx context.Context) ([]IzbanDurakMesafesi, error) {
 	url := "https://acikveri.bizizmir.com/dataset/c40b5759-9394-41b0-a479-0e7c53e18072/resource/53ff5f4b-c514-43aa-a4cd-4a12e03976e1/download/izban-duraklar-arasi-mesafe.csv"
-	records, err := client.GetCSV(ctx, e.Client, url, ';')
-	if err != nil {
-		return nil, err
-	}
-
-	var results []IzbanDurakMesafesi
-	for _, rec := range records {
-		results = append(results, IzbanDurakMesafesi{
-			IstasyonId:     rec["ISTASYON_ID"],
-			IstasyonAdi:    rec["ISTASYON_ADI"],
-			IstasyonSirasi: rec["ISTAYON_SIRASI"], // typo in original API
-			Mesafe:         rec["MESAFE"],
-		})
-	}
-	return results, nil
+	return fetchCSV(ctx, e.Client, url, ';', func(r *csvRow) IzbanDurakMesafesi {
+		return IzbanDurakMesafesi{
+			IstasyonId:     r.str("ISTASYON_ID"),
+			IstasyonAdi:    r.str("ISTASYON_ADI"),
+			IstasyonSirasi: r.str("ISTAYON_SIRASI"), // typo in original API
+			Mesafe:         r.str("MESAFE"),
+		}
+	})
 }

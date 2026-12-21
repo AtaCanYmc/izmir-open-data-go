@@ -3,6 +3,7 @@ package endpoints
 import (
 	"context"
 	"fmt"
+	"iter"
 	"math"
 	"net/url"
 	"strconv"
@@ -61,25 +62,16 @@ func NewEshotEndpoint(client *client.Client) *EshotEndpoint {
 
 // GetHatlar fetches the list of ESHOT bus lines (CSV).
 func (e *EshotEndpoint) GetHatlar(ctx context.Context) ([]EshotHat, error) {
-	url := "https://openfiles.izmir.bel.tr/211488/docs/eshot-otobus-hatlari.csv"
-	records, err := client.GetCSV(ctx, e.Client, url, ';')
-	if err != nil {
-		return nil, err
-	}
-
-	var results []EshotHat
-	for _, rec := range records {
-		hatNo, _ := strconv.Atoi(rec["HAT_NO"])
-		results = append(results, EshotHat{
-			HatNo:            hatNo,
-			HatAdi:           rec["HAT_ADI"],
-			GuzergahAciklama: rec["GUZERGAH_ACIKLAMA"],
-			Aciklama:         rec["ACIKLAMA"],
-			HatBaslangic:     rec["HAT_BASLANGIC"],
-			HatBitis:         rec["HAT_BITIS"],
-		})
-	}
-	return results, nil
+	return fetchCSV(ctx, e.Client, "https://openfiles.izmir.bel.tr/211488/docs/eshot-otobus-hatlari.csv", ';', func(r *csvRow) EshotHat {
+		return EshotHat{
+			HatNo:            r.int("HAT_NO"),
+			HatAdi:           r.str("HAT_ADI"),
+			GuzergahAciklama: r.str("GUZERGAH_ACIKLAMA"),
+			Aciklama:         r.str("ACIKLAMA"),
+			HatBaslangic:     r.str("HAT_BASLANGIC"),
+			HatBitis:         r.str("HAT_BITIS"),
+		}
+	})
 }
 
 // GetDuragaYaklasanOtobusList fetches approaching buses to a specific stop.
@@ -176,34 +168,34 @@ type EshotBaglantiHat struct {
 // GetHareketSaatleri fetches the scheduled departures of all bus lines (CSV,
 // about 5 MB).
 func (e *EshotEndpoint) GetHareketSaatleri(ctx context.Context) ([]EshotHareketSaati, error) {
-	records, err := client.GetCSV(ctx, e.Client, eshotHareketSaatleriCSV, ';')
-	if err != nil {
-		return nil, err
+	return fetchCSV(ctx, e.Client, eshotHareketSaatleriCSV, ';', eshotHareketSaati)
+}
+
+// AllHareketSaatleri yields the scheduled departures of GetHareketSaatleri one
+// at a time, without loading the whole file. Stop the loop early to close the download.
+func (e *EshotEndpoint) AllHareketSaatleri(ctx context.Context) iter.Seq2[EshotHareketSaati, error] {
+	return streamCSV(ctx, e.Client, eshotHareketSaatleriCSV, ';', eshotHareketSaati)
+}
+
+func eshotHareketSaati(r *csvRow) EshotHareketSaati {
+	return EshotHareketSaati{
+		HatNo:                 r.int("HAT_NO"),
+		TarifeID:              r.int("TARIFE_ID"),
+		GidisSaati:            r.str("GIDIS_SAATI"),
+		DonusSaati:            r.str("DONUS_SAATI"),
+		Sira:                  r.int("SIRA"),
+		GidisEngelliDestegi:   r.bool("GIDIS_ENGELLI_DESTEGI"),
+		DonusEngelliDestegi:   r.bool("DONUS_ENGELLI_DESTEGI"),
+		BisikletliGidis:       r.bool("BISIKLETLI_GIDIS"),
+		BisikletliDonus:       r.bool("BISIKLETLI_DONUS"),
+		GidisElektrikliOtobus: r.bool("GIDIS_ELEKTRIKLI_OTOBUS"),
+		DonusElektrikliOtobus: r.bool("DONUS_ELEKTRIKLI_OTOBUS"),
 	}
-	return mapCSV(records, func(r *csvRow) EshotHareketSaati {
-		return EshotHareketSaati{
-			HatNo:                 r.int("HAT_NO"),
-			TarifeID:              r.int("TARIFE_ID"),
-			GidisSaati:            r.str("GIDIS_SAATI"),
-			DonusSaati:            r.str("DONUS_SAATI"),
-			Sira:                  r.int("SIRA"),
-			GidisEngelliDestegi:   r.bool("GIDIS_ENGELLI_DESTEGI"),
-			DonusEngelliDestegi:   r.bool("DONUS_ENGELLI_DESTEGI"),
-			BisikletliGidis:       r.bool("BISIKLETLI_GIDIS"),
-			BisikletliDonus:       r.bool("BISIKLETLI_DONUS"),
-			GidisElektrikliOtobus: r.bool("GIDIS_ELEKTRIKLI_OTOBUS"),
-			DonusElektrikliOtobus: r.bool("DONUS_ELEKTRIKLI_OTOBUS"),
-		}
-	})
 }
 
 // GetDuraklar fetches all bus stops (CSV).
 func (e *EshotEndpoint) GetDuraklar(ctx context.Context) ([]EshotDurak, error) {
-	records, err := client.GetCSV(ctx, e.Client, eshotDuraklarCSV, ';')
-	if err != nil {
-		return nil, err
-	}
-	return mapCSV(records, func(r *csvRow) EshotDurak {
+	return fetchCSV(ctx, e.Client, eshotDuraklarCSV, ';', func(r *csvRow) EshotDurak {
 		return EshotDurak{
 			DurakID:             r.int("DURAK_ID"),
 			DurakAdi:            r.str("DURAK_ADI"),
@@ -217,28 +209,28 @@ func (e *EshotEndpoint) GetDuraklar(ctx context.Context) ([]EshotDurak, error) {
 // GetHatGuzergahlari fetches the route points of all bus lines (CSV, about
 // 13 MB and 570,000 rows).
 func (e *EshotEndpoint) GetHatGuzergahlari(ctx context.Context) ([]EshotHatGuzergah, error) {
-	records, err := client.GetCSV(ctx, e.Client, eshotHatGuzergahCSV, ';')
-	if err != nil {
-		return nil, err
+	return fetchCSV(ctx, e.Client, eshotHatGuzergahCSV, ';', eshotHatGuzergah)
+}
+
+// AllHatGuzergahlari yields the route points of GetHatGuzergahlari one at a
+// time, without loading the 570,000 rows into memory. Stop the loop early to close the download.
+func (e *EshotEndpoint) AllHatGuzergahlari(ctx context.Context) iter.Seq2[EshotHatGuzergah, error] {
+	return streamCSV(ctx, e.Client, eshotHatGuzergahCSV, ';', eshotHatGuzergah)
+}
+
+func eshotHatGuzergah(r *csvRow) EshotHatGuzergah {
+	return EshotHatGuzergah{
+		HatNo:  r.int("HAT_NO"),
+		Yon:    r.int("YON"),
+		Boylam: r.float("BOYLAM"),
+		Enlem:  r.float("ENLEM"),
 	}
-	return mapCSV(records, func(r *csvRow) EshotHatGuzergah {
-		return EshotHatGuzergah{
-			HatNo:  r.int("HAT_NO"),
-			Yon:    r.int("YON"),
-			Boylam: r.float("BOYLAM"),
-			Enlem:  r.float("ENLEM"),
-		}
-	})
 }
 
 // GetBaglantiHatlari fetches bus lines that connect to metro, İZBAN, ferries,
 // the airport or the bus terminal (CSV).
 func (e *EshotEndpoint) GetBaglantiHatlari(ctx context.Context) ([]EshotBaglantiHat, error) {
-	records, err := client.GetCSV(ctx, e.Client, eshotBaglantiHatCSV, ';')
-	if err != nil {
-		return nil, err
-	}
-	return mapCSV(records, func(r *csvRow) EshotBaglantiHat {
+	return fetchCSV(ctx, e.Client, eshotBaglantiHatCSV, ';', func(r *csvRow) EshotBaglantiHat {
 		return EshotBaglantiHat{
 			BaglantiTipID:     r.int("BAGLANTI_TIP_ID"),
 			HatNo:             r.int("HAT_NO"),

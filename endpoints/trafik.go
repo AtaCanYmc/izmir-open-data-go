@@ -2,7 +2,6 @@ package endpoints
 
 import (
 	"context"
-	"strconv"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
@@ -27,20 +26,11 @@ func NewTrafikEndpoint(client *client.Client) *TrafikEndpoint {
 // GetKameraList fetches traffic camera locations (CSV).
 func (e *TrafikEndpoint) GetKameraList(ctx context.Context) ([]TrafikKamerasi, error) {
 	url := "https://acikveri.bizizmir.com/dataset/a5cda2f2-ccbd-4fac-a4bb-c691abff28f1/resource/b91cb15d-05c6-45b7-8a75-48e030aad368/download/trafikkameralari.csv"
-	records, err := client.GetCSV(ctx, e.Client, url, ';')
-	if err != nil {
-		return nil, err
-	}
-
-	var results []TrafikKamerasi
-	for _, rec := range records {
-		enlem, _ := strconv.ParseFloat(rec["ENLEM"], 64)
-		boylam, _ := strconv.ParseFloat(rec["BOYLAM"], 64)
-		results = append(results, TrafikKamerasi{
-			Adi:    rec["ADI"],
-			Enlem:  enlem,
-			Boylam: boylam,
-		})
-	}
-	return results, nil
+	return fetchCSV(ctx, e.Client, url, ';', func(r *csvRow) TrafikKamerasi {
+		return TrafikKamerasi{
+			Adi:    r.str("ADI"),
+			Enlem:  r.float("ENLEM"),
+			Boylam: r.float("BOYLAM"),
+		}
+	})
 }

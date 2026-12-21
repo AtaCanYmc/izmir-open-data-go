@@ -42,21 +42,15 @@ func (e *MetroEndpoint) GetIstasyonList(ctx context.Context) ([]MetroIstasyonu, 
 // GetDurakMesafeleri fetches distances between Metro stations (CSV).
 func (e *MetroEndpoint) GetDurakMesafeleri(ctx context.Context) ([]MetroDurakMesafesi, error) {
 	url := "https://acikveri.bizizmir.com/dataset/b43d973e-8b98-4572-a944-dc39373ab7cb/resource/9a503344-25d5-4f34-8811-65e3108303ca/download/metro-durak-mesafeleri.csv"
-	records, err := client.GetCSV(ctx, e.Client, url, ',') // Note: Metro CSV uses comma
-	if err != nil {
-		return nil, err
-	}
-
-	var results []MetroDurakMesafesi
-	for _, rec := range records {
-		results = append(results, MetroDurakMesafesi{
-			IstasyonId:     rec["ISTASYON_ID"],
-			IstasyonAdi:    rec["ISTASYON_ADI"],
-			IstasyonSirasi: rec["ISTASYON_SIRASI"],
-			Mesafe:         rec["MESAFE"],
-		})
-	}
-	return results, nil
+	// The source file is comma-delimited.
+	return fetchCSV(ctx, e.Client, url, ',', func(r *csvRow) MetroDurakMesafesi {
+		return MetroDurakMesafesi{
+			IstasyonId:     r.str("ISTASYON_ID"),
+			IstasyonAdi:    r.str("ISTASYON_ADI"),
+			IstasyonSirasi: r.str("ISTASYON_SIRASI"),
+			Mesafe:         r.str("MESAFE"),
+		}
+	})
 }
 
 // MetroSeferSaati is one service-frequency band of the metro.
