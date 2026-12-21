@@ -7,10 +7,10 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - CBS "önemli yer" yanıtlarının (`onemliyer`, büyük harfli alanlar) doğru çözümlenmesi ([#5](https://github.com/AtaCanYmc/izmir-open-data-go/pull/5)).
 - Otopark ve İZBAN sefer saatleri yollarının düzeltilmesi; `Tramvay.GetSeferList` kullanımdan kaldırıldı ([#6](https://github.com/AtaCanYmc/izmir-open-data-go/pull/6)).
 - CI biçimlendirme (gofmt) hatasının giderilmesi ([#2](https://github.com/AtaCanYmc/izmir-open-data-go/pull/2)).
+- Tramvay sefer sıklığında ondalıklı `Aralik` değerlerinin çözümlenmesi ([#7](https://github.com/AtaCanYmc/izmir-open-data-go/pull/7)).
 
 ## Öncelik 0: Doğruluk
 
-- Tramvay sefer sıklığında ondalıklı `Aralik` değerlerinin çözümlenmesi ([#7](https://github.com/AtaCanYmc/izmir-open-data-go/pull/7), incelemede).
 - `Izban.GetTarife` son parametresinin API'nin beklediği `true`/`false` biçiminde gönderilmesi.
 - `Eshot.GetYakinDurakList` için koordinat sırasının, `inCoordSys`/`outCoordSys` parametrelerinin ve dizi yanıt tipinin düzeltilmesi.
 
