@@ -21,10 +21,24 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - Eksik ESHOT, Metro ve İklim metotlarının eklenmesi, `interface{}` döndüren metotların tiplenmesi ([#20](https://github.com/AtaCanYmc/izmir-open-data-go/pull/20)).
 - CSV dosyalarının akış halinde okunması, düzensiz satırların ve BOM'un işlenmesi, sayı dönüştürme hatalarının bildirilmesi ([#21](https://github.com/AtaCanYmc/izmir-open-data-go/pull/21)).
 - README, endpoint kataloğu, entegrasyon rehberi ve kullanım örneklerinin güncellenmesi ([#22](https://github.com/AtaCanYmc/izmir-open-data-go/pull/22)).
+- İskele bazlı vapur seferlerinin günlük plan, varış iskeleleri ve `null` olabilen iptal bilgileriyle çözümlenmesi ([#23](https://github.com/AtaCanYmc/izmir-open-data-go/pull/23)).
+- Etkinlik detaylarının merkez ve seans modelleriyle çözümlenmesi, boş detay yanıtlarının korunması ([#24](https://github.com/AtaCanYmc/izmir-open-data-go/pull/24)).
+- v0.1.0 ile API uyumluluk karşılaştırması ve [v0.2.0 geçiş notları](docs/migration-v0.2.0.md).
+
+## Öncelik 0: v0.2.0 yayını
+
+- [Release Please PR #3](https://github.com/AtaCanYmc/izmir-open-data-go/pull/3) yeniden oluşturulduğunda Go CI ve belge kontrollerinin çalışması için gereken onayın verilmesi, güncel kontrollerin başarılı olduğunun doğrulanması.
+- Oluşturulan changelog'daki birleştirme commit'leri ile asıl değişikliklerin yinelenen kayıtlarının temizlenmesi. PR #3 sürüm notlarında eksik olan `client.Client` karşılaştırılabilirliği değişikliğinin eklenmesi.
 
 ## Öncelik 1: Güvenilirlik ve kapsam
 
+- JSON yanıt boyutu sınırının ayrıştırılan değerden sonraki veriler de dahil olmak üzere tüm JSON veri kaynaklarında uygulanması.
+- CKAN yineleyicisinde boş sonuç, eksik toplam kayıt sayısı, hatalı sayfalama parametreleri ve `context` iptalinin ele alınması. Sayfalama sırasında sıralama ve tüm tablo dökümünün bellek kullanımı için belge ve test eklenmesi.
+- Yeniden deneme hatalarında `context.Canceled` ve `context.DeadlineExceeded` bilgilerinin korunması. Yavaş yanıtlar, aşırı büyük yanıtlar ve devam eden akışın iptal edilmesi için regresyon testleri.
 - JS ve Python SDK'larıyla ortak `specs/api-contract.v1.json` sözleşme testleri.
+- Doğrulanmış ESHOT veri kapsamının tamamlanması (`GetHatHareketSaatleri`, `GetBaglantiTipleri`). Bağlantı tipleri kaynağının JSON ve CSV yanıtlarının desteklenmesi.
+- İZSU tarife listesi, abone sayıları ve su kayıpları metotlarının eklenmesi (`GetTarifeListesi`, `GetAboneSayilari`, `GetSuKayiplari`).
+- Mavi bayraklı plajların eklenmesi (`Plaj.GetMaviBayrakliPlajlarList`).
 
 ## Komut satırı aracı ve MCP sunucusu
 
@@ -36,6 +50,9 @@ Ana SDK modülü standart kütüphane ile sınırlı kalır. CLI ve MCP, kendi `
 
 ## Öncelik 2 ve sonrası
 
+- Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi, Tramvay planlanan sefer ve Vapur detay CSV modellerinin tiplenmesi.
+- API uyumluluğunun sürümler arasında `apidiff` veya `gorelease` ile otomatik kontrol edilmesi.
+- Tekrar eden otomatik birleştirme iş akışı başlangıç hatalarının araştırılması, belge iş akışının sabit bir commit'e bağlanması ve zorunlu CI kontrollerinin gözden geçirilmesi.
 - Belgelerin JS ve Python SDK'larıyla aynı yapıya getirilmesi (`docs/CLIENT.md`, `docs/CLI.md`, `docs/MCP.md`, `README.en.md`, paket `doc.go` dosyaları).
-- Bulanık (fuzz) testler, performans ölçümleri ve gece çalışan canlı API testleri.
+- Hedefli fuzz testleri, tekrarlanabilir CSV/CKAN performans ölçümleri, CI test kapsamı çıktıları ve isteğe bağlı zamanlanmış canlı API testleri.
 - Önbellek, GeoJSON dışa aktarımı gibi ek özellikler yalnızca kullanıcı talebi olursa ele alınır.

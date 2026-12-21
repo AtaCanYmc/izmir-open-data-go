@@ -329,7 +329,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 İstemci alanı: `izmirClient.Tramvay`
 
 - `GetHatList(ctx)`
-- `GetSeferList(ctx)`
+- `GetSeferList(ctx)` (kullanımdan kaldırıldı, yerine `GetSeferSiklikList`)
 - `GetIstasyonList(ctx, seferId int)`
 - `GetSeferSiklikList(ctx, seferId int)`
 - `GetPlanlananiSeferSayilari(ctx)`
