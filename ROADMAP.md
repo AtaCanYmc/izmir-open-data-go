@@ -37,6 +37,7 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - Belgelerin ve yönetişim dosyalarının yenilenmesi (`README.md`, `README.en.md`, `cmd/README.md`, `docs/CLI.md`, `docs/MCP.md`, paket `doc.go` dosyaları, GitHub Issue/PR şablonları, `.editorconfig`, `.gitattributes`).
 - API uyumluluk kontrolü (`apidiff.yml`), zamanlanmış canlı API testleri (`live-tests.yml`), CI kapsam çıktısı ve `cmd/` doğrulaması, `well-document-gate.yml` iş akışının commit SHA'sına sabitlenmesi.
 - Hedefli fuzz testleri (`FuzzParseRetryAfter`, `FuzzStreamCSV`) ve tekrarlanabilir CSV/CKAN performans ölçümleri (`BenchmarkStreamCSV`, `BenchmarkGetCSV`, `BenchmarkAllDatastoreRecords`).
+- Standart kütüphane tabanlı `log/slog` günlüğü (`client.WithLogger`), `ETag` önbellekleme (`client.NewETagTransport`), RFC 7946 `GeoJSON` yardımcıları (`core.NewGeoJSONFeatureCollection`) ve GitHub Packages (GHCR) konteyner yayın iş akışı (`Dockerfile`, `packages.yml`).
 
 ## Öncelik 1: Veri modeli ve tip güvenliği
 
@@ -47,9 +48,6 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 
 ## Öncelik 2: İstemci ergonomisi ve gözlemlenebilirlik
 
-- İsteğe bağlı `log/slog` yapılandırılmış istek/hata günlüğü (`WithLogger`) — yalnızca standart kütüphane.
-- HTTP yanıt önbellekleme için `ETag` / `If-None-Match` destekli isteğe bağlı `http.RoundTripper` sarmalayıcısı.
-- CBS ve ulaşım noktaları için standart `GeoJSON` (`FeatureCollection`) dönüştürücü yardımcıları.
 - Yüksek hacimli CKAN ve CSV akışlarında eşzamanlı sayfa/satır işleme örnekleri ve bellek profili ölçümleri.
 
 ## Öncelik 3: CLI, MCP ve ekosistem
