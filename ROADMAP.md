@@ -24,17 +24,14 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - İskele bazlı vapur seferlerinin günlük plan, varış iskeleleri ve `null` olabilen iptal bilgileriyle çözümlenmesi ([#23](https://github.com/AtaCanYmc/izmir-open-data-go/pull/23)).
 - Etkinlik detaylarının merkez ve seans modelleriyle çözümlenmesi, boş detay yanıtlarının korunması ([#24](https://github.com/AtaCanYmc/izmir-open-data-go/pull/24)).
 - v0.1.0 ile API uyumluluk karşılaştırması ve [v0.2.0 geçiş notları](docs/migration-v0.2.0.md).
-
-## Öncelik 0: v0.2.0 yayını
-
-- [Release Please PR #3](https://github.com/AtaCanYmc/izmir-open-data-go/pull/3) yeniden oluşturulduğunda Go CI ve belge kontrollerinin çalışması için gereken onayın verilmesi, güncel kontrollerin başarılı olduğunun doğrulanması.
-- Oluşturulan changelog'daki birleştirme commit'leri ile asıl değişikliklerin yinelenen kayıtlarının temizlenmesi. PR #3 sürüm notlarında eksik olan `client.Client` karşılaştırılabilirliği değişikliğinin eklenmesi.
+- Changelog'daki yinelenen kayıtların temizlenmesi, `client.Client` karşılaştırılabilirliği değişikliğinin sürüm notlarına eklenmesi ve yayın kontrollerinin doğrulanması ([#3](https://github.com/AtaCanYmc/izmir-open-data-go/pull/3)). [v0.2.0 yayımlandı](https://github.com/AtaCanYmc/izmir-open-data-go/releases/tag/v0.2.0).
+- JSON yanıt boyutu sınırının ayrıştırılan değerden sonraki veriler de dahil olmak üzere tüm JSON veri kaynaklarında uygulanması ([#26](https://github.com/AtaCanYmc/izmir-open-data-go/pull/26)).
+- Yeniden deneme hatalarında son istek hatasıyla birlikte `context.Canceled` ve `context.DeadlineExceeded` bilgilerinin korunması, iptal ve deneme hakkının tükenmesi için regresyon testleri.
 
 ## Öncelik 1: Güvenilirlik ve kapsam
 
-- JSON yanıt boyutu sınırının ayrıştırılan değerden sonraki veriler de dahil olmak üzere tüm JSON veri kaynaklarında uygulanması.
-- CKAN yineleyicisinde boş sonuç, eksik toplam kayıt sayısı, hatalı sayfalama parametreleri ve `context` iptalinin ele alınması. Sayfalama sırasında sıralama ve tüm tablo dökümünün bellek kullanımı için belge ve test eklenmesi.
-- Yeniden deneme hatalarında `context.Canceled` ve `context.DeadlineExceeded` bilgilerinin korunması. Yavaş yanıtlar, aşırı büyük yanıtlar ve devam eden akışın iptal edilmesi için regresyon testleri.
+- CKAN yineleyicisinde boş sonuç, eksik toplam kayıt sayısı, hatalı sayfalama parametreleri ve `context` iptalinin ele alınması. Sayfalama sırasında sıralama ve tüm tablo dökümünün bellek kullanımı için belge ve test eklenmesi ([#28](https://github.com/AtaCanYmc/izmir-open-data-go/pull/28)).
+- Yavaş yanıtlar ve devam eden CSV akışının bağlamla iptal edilmesi için regresyon testleri.
 - JS ve Python SDK'larıyla ortak `specs/api-contract.v1.json` sözleşme testleri.
 - Doğrulanmış ESHOT veri kapsamının tamamlanması (`GetHatHareketSaatleri`, `GetBaglantiTipleri`). Bağlantı tipleri kaynağının JSON ve CSV yanıtlarının desteklenmesi.
 - İZSU tarife listesi, abone sayıları ve su kayıpları metotlarının eklenmesi (`GetTarifeListesi`, `GetAboneSayilari`, `GetSuKayiplari`).

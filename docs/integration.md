@@ -153,7 +153,7 @@ iz := izmir.New(client.WithRetry(client.RetryPolicy{
 - Ağ hatalarından ve 408, 429, 500, 502, 503, 504 yanıtlarından sonra istek tekrarlanır. Diğer 4xx yanıtları ve çözümleme hataları hemen döner.
 - Bekleme süresi her denemede ikiye katlanan bir üst sınır içinde rastgele seçilir ve `MaxDelay` değerini aşmaz.
 - Sunucu `Retry-After` gönderirse o süre beklenir. Bu süre `MaxDelay` değerinden uzunsa hata beklemeden döner.
-- `context` iptal edildiğinde veya süresi dolduğunda bekleme durur ve son hata döner.
+- `context` iptal edildiğinde veya süresi dolduğunda yeni deneme yapılmaz. Dönen hata, son istek hatasıyla birlikte bağlam hatasını da korur. `errors.Is(err, context.Canceled)` veya `errors.Is(err, context.DeadlineExceeded)` ile iptal nedenini, `errors.As` ile varsa son `*core.APIError` bilgisini kontrol edebilirsiniz. Bağlam geçerliyken deneme hakkı tükenirse son istek hatası döner.
 - `http.Client.Timeout` her denemeye ayrı uygulanır. Toplam süreyi sınırlamak için `context.WithTimeout` kullanın.
 
 Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. JSON yanıtlarının tamamı, sonundaki boşluklar dahil, çözümlemeden önce okunur. Sınırı aşan başarılı HTTP yanıtları `client.ErrResponseTooLarge` hatasıyla sonuçlanır. JSON değerinden sonra ikinci bir değer veya geçersiz veri bulunması çözümleme hatasıdır. CSV akışlarında sınır okunan baytlara uygulanır. HTTP hata yanıtlarında hata gövdesinin ilk 4 KiB'ı saklanır. Varsayılan değer sıfırdır ve boyut sınırı uygulanmaz.

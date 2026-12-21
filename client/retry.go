@@ -21,6 +21,8 @@ import (
 // and BaseDelay*2^n, capped at MaxDelay. When the server sends Retry-After,
 // that delay is used instead; if it is longer than MaxDelay the error is
 // returned without retrying.
+// If the caller's context ends during retries, the returned error preserves
+// both the last request error and the context error for errors.As and errors.Is.
 type RetryPolicy struct {
 	// MaxRetries is how many times a request is retried after the first
 	// attempt. Zero disables retries.

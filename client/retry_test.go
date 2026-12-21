@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/AtaCanYmc/izmir-open-data-go/core"
@@ -65,17 +68,20 @@ func TestRetry_RecoversFromTransientStatuses(t *testing.T) {
 }
 
 func TestRetry_GivesUpAfterMaxRetries(t *testing.T) {
-	srv, calls := retryServer(t, 500, 500, 500, 500)
+	srv, calls := retryServer(t, 500, 502, 503, 504)
 	var slept []time.Duration
 	c := retryClient(srv, RetryPolicy{MaxRetries: 2}, &slept)
 
 	_, err := Get[[]any](context.Background(), c, "x")
 	var apiErr *core.APIError
-	if !errors.As(err, &apiErr) || apiErr.StatusCode != 500 {
-		t.Fatalf("err = %v, want 500 APIError", err)
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != 503 {
+		t.Fatalf("err = %v, want last 503 APIError", err)
 	}
-	if calls.Load() != 3 {
-		t.Errorf("calls = %d, want 3", calls.Load())
+	if calls.Load() != 3 || len(slept) != 2 {
+		t.Errorf("calls = %d, sleeps = %d, want 3 attempts and 2 waits", calls.Load(), len(slept))
+	}
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		t.Errorf("retry exhaustion must not report context cancellation: %v", err)
 	}
 }
 
@@ -108,6 +114,7 @@ func TestRetry_NoRetry(t *testing.T) {
 func TestRetry_StopsWhenContextCancelled(t *testing.T) {
 	srv, calls := retryServer(t, 503, 503, 503)
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 	c := NewClient(WithHTTPClient(srv.Client()), WithRetry(RetryPolicy{MaxRetries: 5}))
 	c.BaseURL = srv.URL + "/"
 	c.sleep = func(ctx context.Context, d time.Duration) error {
@@ -116,11 +123,96 @@ func TestRetry_StopsWhenContextCancelled(t *testing.T) {
 	}
 	_, err := Get[[]any](ctx, c, "x")
 	var apiErr *core.APIError
-	if !errors.As(err, &apiErr) {
-		t.Fatalf("err = %v, want the last APIError", err)
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != 503 || !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want last 503 APIError and context.Canceled", err)
 	}
 	if calls.Load() != 1 {
 		t.Errorf("calls = %d, want 1", calls.Load())
+	}
+}
+
+type retryHTTPClientFunc func(*http.Request) (*http.Response, error)
+
+func (f retryHTTPClientFunc) Do(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func TestRetry_DeadlineDuringBackoff(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		calls := 0
+		c := NewClient(WithRetry(RetryPolicy{MaxRetries: 5}), WithHTTPClient(retryHTTPClientFunc(func(_ *http.Request) (*http.Response, error) {
+			calls++
+			return &http.Response{
+				StatusCode: http.StatusTooManyRequests,
+				Status:     "429 Too Many Requests",
+				Header:     http.Header{"Retry-After": {"2"}},
+				Body:       io.NopCloser(strings.NewReader("rate limited")),
+			}, nil
+		})))
+		_, err := Get[[]any](ctx, c, "x")
+		var apiErr *core.APIError
+		if !errors.Is(err, context.DeadlineExceeded) || !errors.As(err, &apiErr) || apiErr.StatusCode != 429 || apiErr.RetryAfter != 2*time.Second || apiErr.Body != "rate limited" {
+			t.Fatalf("err = %v, want last 429 APIError and context.DeadlineExceeded", err)
+		}
+		if calls != 1 {
+			t.Errorf("calls = %d, want 1", calls)
+		}
+	})
+}
+
+func TestRetry_CancelledAfterFailedRequest(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	calls := 0
+	c := NewClient(WithRetry(RetryPolicy{MaxRetries: 5}), WithHTTPClient(retryHTTPClientFunc(func(_ *http.Request) (*http.Response, error) {
+		calls++
+		cancel()
+		return &http.Response{StatusCode: 503, Status: "503 Service Unavailable", Body: io.NopCloser(strings.NewReader("unavailable"))}, nil
+	})))
+	_, err := Get[[]any](ctx, c, "x")
+	var apiErr *core.APIError
+	if !errors.Is(err, context.Canceled) || !errors.As(err, &apiErr) || apiErr.StatusCode != 503 {
+		t.Fatalf("err = %v, want last 503 APIError and context.Canceled", err)
+	}
+	if calls != 1 {
+		t.Errorf("calls = %d, want 1", calls)
+	}
+}
+
+func TestRetry_CancelledAsBackoffEnds(t *testing.T) {
+	srv, calls := retryServer(t, 503)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	c := NewClient(WithHTTPClient(srv.Client()), WithRetry(RetryPolicy{MaxRetries: 5}))
+	c.BaseURL = srv.URL
+	c.sleep = func(_ context.Context, _ time.Duration) error {
+		cancel()
+		return nil
+	}
+	_, err := Get[[]any](ctx, c, "x")
+	var apiErr *core.APIError
+	if !errors.Is(err, context.Canceled) || !errors.As(err, &apiErr) || apiErr.StatusCode != 503 {
+		t.Fatalf("err = %v, want last 503 APIError and context.Canceled", err)
+	}
+	if calls.Load() != 1 {
+		t.Errorf("calls = %d, want 1", calls.Load())
+	}
+}
+
+func TestRetry_PerAttemptTimeout(t *testing.T) {
+	calls := 0
+	c := NewClient(WithRetry(RetryPolicy{MaxRetries: 1}), WithHTTPClient(retryHTTPClientFunc(func(_ *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 1 {
+			return nil, fmt.Errorf("attempt timed out: %w", context.DeadlineExceeded)
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader("[]"))}, nil
+	})))
+	c.sleep = func(_ context.Context, _ time.Duration) error { return nil }
+	if _, err := Get[[]any](context.Background(), c, "x"); err != nil || calls != 2 {
+		t.Errorf("error = %v, calls = %d, want successful retry", err, calls)
 	}
 }
 
