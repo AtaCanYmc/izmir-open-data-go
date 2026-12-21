@@ -1,0 +1,93 @@
+{
+  "version": "1.0",
+  "baseUrls": {
+    "openapi": "https://openapi.izmir.bel.tr/api/",
+    "openData": "https://acikveriwapi.izmir.bel.tr/",
+    "ckan": "https://acikveri.bizizmir.com/api/3/action/"
+  },
+  "contracts": [
+    {
+      "id": "plaj.getMaviBayrakliPlajlarList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/mavibayrakplajlar",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"sayfadaki_kayitsayisi\":1,\"kayit_sayisi\":65,\"sayfa_numarasi\":1,\"onemliyer\":[{\"ILCE\":\"ALİAĞA\",\"ADI\":\"Ağapark Plajı\",\"ENLEM\":38.8384,\"BOYLAM\":26.9692}]}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "eshot.getYakinDurakList",
+      "backend": "openapi",
+      "method": "GET",
+      "path": "/ibb/cbs/noktayayakinduraklar",
+      "query": {
+        "x": "27.1428",
+        "y": "38.4237",
+        "inCoordSys": "EPSG:4326",
+        "outCoordSys": "EPSG:4326"
+      },
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"durakId\":\"10001\",\"adi\":\"Konak\",\"enlem\":38.4237,\"boylam\":27.1428,\"mesafe\":12.5}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "eshot.getHatHareketSaatleri",
+      "backend": "opendata",
+      "method": "GET",
+      "path": "/AcikVeriEshot/Seferler/HareketSaatleriniGetir",
+      "query": {
+        "hatNo": "5",
+        "yon": "1",
+        "tarih": "14.11.2026"
+      },
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"Kod\":0,\"DataId\":null,\"Mesaj\":\"\",\"Data\":[{\"Tarih\":\"2026-11-14T00:00:00\",\"HatNo\":\"5\",\"SaatNo\":1.0,\"Saat\":\"06:00\",\"Tarife\":null,\"Engelli\":\"E\",\"Cift_Engelli\":\"\",\"Elektrikli\":\"\",\"Bisikletli\":\"\",\"Yon\":\"GİDİŞ\",\"AracTipiKodu\":1.0,\"AracTipiAdi\":\"SOLO\",\"ServisSuresi\":40,\"IsyeriId\":1.0,\"IsyeriAdi\":\"E\",\"Sezon\":2,\"SezonAdi\":\"KIŞ\",\"Program\":1,\"ProgramAdi\":\"Haftaiçi\"}],\"DataKayitSayisi\":1}",
+      "expectMinItems": 1
+    },
+    {
+      "id": "eshot.getBaglantiTipleri.json",
+      "backend": "opendata",
+      "method": "GET",
+      "path": "/AcikVeriEshot/Hatlar/BaglantiTipleriniGetir",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "{\"Kod\":0,\"DataId\":null,\"Mesaj\":\"\",\"Data\":[{\"Id\":1.0,\"Adi\":\"METRO\"},{\"Id\":2.0,\"Adi\":\"IZBAN\"}],\"DataKayitSayisi\":2}",
+      "expectMinItems": 2
+    },
+    {
+      "id": "eshot.getBaglantiTipleri.csv",
+      "backend": "opendata",
+      "method": "GET",
+      "path": "/AcikVeriEshot/Hatlar/BaglantiTipleriniGetir",
+      "contentType": "text/csv; charset=utf-8",
+      "fixture": "BAGLANTI_TIP_ID;ADI\n1;METRO\n2;IZBAN\n",
+      "expectMinItems": 2
+    },
+    {
+      "id": "izsu.getTarifeListesi",
+      "backend": "opendata",
+      "method": "GET",
+      "path": "/AcikVeriIzsu/tarife-listesi",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"barajMetrekup\":\"0-20 m3\",\"suFiyat\":30.5,\"aboneTipi\":\"KONUT\",\"atiksuFiyat\":15.25,\"tur\":\"SU\",\"gecTarih\":\"2026-12-31T21:00:00+00:00\"}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "izsu.getAboneSayilari",
+      "backend": "opendata",
+      "method": "GET",
+      "path": "/AcikVeriIzsu/yillik-abone-sayilari/2025/01",
+      "contentType": "application/json; charset=utf-8",
+      "fixture": "[{\"yil\":2025,\"aboneTipiAdi\":\"KONUT\",\"ilceAdi\":\"ÇEŞME\",\"aboneSayisi\":44}]",
+      "expectMinItems": 1
+    },
+    {
+      "id": "izsu.getSuKayiplari",
+      "backend": "csv",
+      "method": "GET",
+      "path": "https://acikveri.bizizmir.com/dataset/3e30b1dd-af1b-4022-8746-87ef90c73b3c/resource/0c70a23a-b293-4906-a348-2cbd5be65d86/download/su-kayiplari-2019.csv",
+      "contentType": "text/csv; charset=utf-8",
+      "fixture": "YIL;ILCE;TEMIN_SERVIS_BAGLANTISI_KAYIP;FIZIKI_KAYIPLAR;IZINLI_TUKETIM;FATURALANMAYAN_IZINLI_TUKETIM;GELIR_GETIRMEYEN_SU_MIKTARI;FATURALANAN_OLCULMEYEN_KULLANIM;FATURALANMAYAN_OLCULMEYEN_KULLANIM;SAYACLARDAKI_OLCUM_HATASI;SISTEME_GIREN_SU_MIKTARI;FATURALANAN_OLCULEN_KULLANIM;IDARI_KAYIPLAR;IZINSIZ_TUKETIM;FATURALANAN_IZINLI_SU_TUKETIMI;FATURALANMAYAN_OLCULEN_KULLANIM;GELIR_GETIREN_SU_MIKTARI;DEPOLARDA_MEYDANA_GELEN_KACAK;SU_KAYIPLARI\n2019;ALİAĞA;1167899;1167899;3285437;49304;1225547;27622;35000;0;4461680;3208511;8344;8344;3236133;14304;3236133;0;1176243\n",
+      "expectMinItems": 1
+    }
+  ]
+}

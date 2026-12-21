@@ -41,3 +41,8 @@ func (e *PlajEndpoint) GetKaplicalarList(ctx context.Context) (*core.OnemliYerWr
 func (e *PlajEndpoint) GetFuarList(ctx context.Context) (*core.OnemliYerWrapper[Plaj], error) {
 	return client.Get[*core.OnemliYerWrapper[Plaj]](ctx, e.Client, "ibb/cbs/fuar")
 }
+
+// GetMaviBayrakliPlajlarList fetches blue flag beaches from ibb/cbs/mavibayrakplajlar.
+func (e *PlajEndpoint) GetMaviBayrakliPlajlarList(ctx context.Context) (*core.OnemliYerWrapper[Plaj], error) {
+	return client.Get[*core.OnemliYerWrapper[Plaj]](ctx, e.Client, "ibb/cbs/mavibayrakplajlar")
+}
