@@ -26,7 +26,7 @@ cd examples/temel_kullanim && go build .   # CI verifies example compiles
 ```
 
 - `tests/live_test.go` hits the real API and is skipped only with `-short`. Always use `-short` unless intentionally testing live endpoints.
-- CI runs `gofmt -l .` (fails on any diff), `go vet ./...`, `go test -v -short ./...`, and example build. `make ci` runs the same checks locally; `make test-one TEST_PATTERN=TestName` filters tests; `make cover` shows coverage.
+- CI runs `gofmt -l .` (fails on any diff), `go vet ./...`, `go test -v -short -race ./...` on Go 1.25.x and stable, the example build, and a lint job with pinned `staticcheck` and `govulncheck`. Actions are pinned to commit SHAs (Dependabot updates them). `make ci` runs the same checks locally; `make lint` runs only the linters; `make test-one TEST_PATTERN=TestName` filters tests; `make cover` shows coverage.
 - Unit tests use `httptest.NewServer` plus `client.WithHTTPClient(mockServer.Client())` and set `BaseURL` to the mock URL. For CSV endpoints, because URLs are hardcoded, intercept via a custom `HTTPClient`/`RoundTripper` instead of `BaseURL`.
 
 ## Gotchas
