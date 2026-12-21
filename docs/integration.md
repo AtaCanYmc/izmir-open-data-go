@@ -2,7 +2,7 @@
 
 ## Kurulum ve istemci oluşturma
 
-Modülü projenize ekleyin:
+Go 1.25.1 veya üzeri gerekir. Modülü projenize ekleyin:
 
 ```bash
 go get github.com/AtaCanYmc/izmir-open-data-go
@@ -22,7 +22,7 @@ api := izmir.New(client.WithAPIKey("API_KEY"))
 
 ## Context ve zaman aşımı
 
-Endpoint metotları ilk parametre olarak `context.Context` alır. Zaman aşımı uygulamak için çağrıya bir deadline içeren context geçin:
+Endpoint metotları ilk parametre olarak `context.Context` alır. Varsayılan HTTP istemcisinin zaman aşımı 30 saniyedir. Zaman aşımı uygulamak için çağrıya bir deadline içeren context geçin:
 
 ```go
 package main
@@ -122,11 +122,11 @@ func TestEczaneGetList(t *testing.T) {
 
 ## Yanıt ve hata yönetimi
 
-Endpoint metotları yanıt verisini ve `error` döndürür. HTTP durum kodu 400 veya üzerindeyse `client.Get`, `client.GetCKAN`, `client.GetCSV` ve `client.StreamCSV`, `*core.APIError` döndürür. CSV metotlarında bozuk bir değer veya başlıkta bulunmayan bir sütun, satır ve sütun adıyla hata döndürür; değer sessizce sıfıra çevrilmez. CKAN yanıtında `success` alanı `false` ise `*core.CKANError` döner. Uygulama kodunda her çağrının hatasını kontrol edin.
+Endpoint metotları yanıt verisini ve `error` döndürür. Akış metotları kayıt ve hata çiftlerini sırayla verir. HTTP durum kodu 400 veya üzerindeyse tüm veri kaynakları için `*core.APIError` döner. Tipli CSV metotlarında bozuk bir değer veya başlıkta bulunmayan bir sütun, satır ve sütun adıyla hata oluşturur. Başarılı bir HTTP yanıtında CKAN API'sinin `success: false` bildirmesi `*core.CKANError`, yeni Açık Veri API'sinin `ok: false` bildirmesi ise `*core.APIError` oluşturur. Uygulama kodunda her çağrının hatasını kontrol edin.
 
 `*core.APIError` şu alanları taşır:
 
-- `StatusCode` ve `Message`: HTTP durum kodu ve durum satırı, örneğin `404 Not Found`.
+- `StatusCode` ve `Message`: HTTP durum kodu ve hata mesajı (örneğin `404 Not Found` veya Açık Veri API hata mesajı).
 - `URL`: başarısız olan isteğin adresi.
 - `Body`: yanıt gövdesinin ilk 4 KiB'ı. Servisler hatanın nedenini çoğunlukla burada açıklar, örneğin `{"Message":"Lutfen gecerli parametre giriniz."}`.
 - `RetryAfter`: sunucu `Retry-After` başlığı gönderdiyse beklenmesi istenen süre, yoksa sıfır.
@@ -173,5 +173,6 @@ for nokta, err := range izmirClient.Eshot.AllHatGuzergahlari(ctx) {
 }
 ```
 
-Döngüden erken çıkmak indirmeyi kapatır. İlk hata bir kez döner ve döngüyü bitirir. Diğer CSV kaynakları için `client.StreamCSV` satırları başlığa göre anahtarlanmış `map[string]string` olarak verir.
+Döngüden erken çıkmak indirmeyi kapatır. İlk hata bir kez döner ve döngüyü bitirir. Diğer CSV kaynakları için `client.StreamCSV(ctx, api.Client, url, delimiter)` satırları başlığa göre anahtarlanmış `map[string]string` olarak verir. `client.GetCSV` ise aynı satırları bir dilimde toplar.
 
+CSV okuyucu UTF-8 BOM işaretini başlıktan kaldırır, kısa satırlardaki eksik alanları boş metinle doldurur ve başlığı aşan alanları yok sayar. Ayraç kaynak dosyaya göre seçilmelidir. Çoğu dosya noktalı virgül (`';'`), hava kalitesi istasyonları, Metro durak mesafeleri ve Çiğli tramvay durak mesafeleri dosyaları virgül (`','`) kullanır.
