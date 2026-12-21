@@ -30,6 +30,9 @@ type Client struct {
 	BaseURL         string
 	CKANBaseURL     string
 	CKANDumpBaseURL string
+	// OpenDataBaseURL is the municipality's newer Open Data API, which
+	// serves İZSU and other recent datasets.
+	OpenDataBaseURL string
 	HTTPClient      HTTPClient
 	// MaxResponseBytes caps how many bytes of a response body are read.
 	// Zero means no limit. A larger body fails with ErrResponseTooLarge.
@@ -70,6 +73,7 @@ func NewClient(opts ...ClientOption) *Client {
 		BaseURL:         "https://openapi.izmir.bel.tr/api/",
 		CKANBaseURL:     "https://acikveri.bizizmir.com/api/3/action/",
 		CKANDumpBaseURL: "https://acikveri.bizizmir.com/datastore/dump/",
+		OpenDataBaseURL: "https://acikveriwapi.izmir.bel.tr/",
 		HTTPClient: &http.Client{
 			Timeout: 30 * time.Second,
 		},
@@ -170,6 +174,78 @@ func GetCKANDump[T any](ctx context.Context, c *Client, resourceID string) (T, e
 
 	if err := json.NewDecoder(resp.Body).Decode(&target); err != nil {
 		return target, fmt.Errorf("failed to decode CKAN dump: %w", err)
+	}
+	return target, nil
+}
+
+// openDataEnvelope holds the status fields that Open Data API responses
+// carry next to their data.
+type openDataEnvelope struct {
+	OK           *bool  `json:"ok"`
+	StatusCode   int    `json:"statusCode"`
+	ErrorMessage string `json:"errorMessage"`
+}
+
+// GetOpenData fetches JSON from OpenDataBaseURL and decodes the whole
+// response, envelope included, into T. path is relative, such as
+// "AcikVeriIzsuApi/DamWaterStatus"; query values go in params and are sent
+// sorted by key, with empty values left out.
+//
+// A response whose envelope says "ok": false is returned as *core.APIError
+// with its errorMessage, and with its statusCode when that is 400-599
+// (otherwise 502).
+func GetOpenData[T any](ctx context.Context, c *Client, path string, params map[string]string) (T, error) {
+	var target T
+	path = strings.TrimLeft(path, "/")
+	if path == "" || strings.Contains(path, "..") || strings.ContainsAny(path, "?#\\") || strings.Contains(path, "://") {
+		return target, fmt.Errorf("client: invalid Open Data path %q", path)
+	}
+	reqURL := strings.TrimRight(c.OpenDataBaseURL, "/") + "/" + path
+	q := url.Values{}
+	for k, v := range params {
+		if v != "" {
+			q.Set(k, v)
+		}
+	}
+	if len(q) > 0 {
+		reqURL += "?" + q.Encode()
+	}
+
+	resp, err := c.do(ctx, reqURL, false)
+	if err != nil {
+		return target, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return target, fmt.Errorf("failed to read Open Data response: %w", err)
+	}
+
+	var env openDataEnvelope
+	if json.Unmarshal(body, &env) == nil && env.OK != nil && !*env.OK {
+		status := env.StatusCode
+		if status < 400 || status > 599 {
+			status = http.StatusBadGateway
+		}
+		msg := env.ErrorMessage
+		if msg == "" {
+			msg = "Open Data API error"
+		}
+		snippet := body
+		if len(snippet) > maxErrorBody {
+			snippet = snippet[:maxErrorBody]
+		}
+		return target, &core.APIError{
+			StatusCode: status,
+			Message:    msg,
+			URL:        reqURL,
+			Body:       strings.TrimSpace(string(snippet)),
+		}
+	}
+
+	if err := json.Unmarshal(body, &target); err != nil {
+		return target, fmt.Errorf("failed to decode Open Data response: %w", err)
 	}
 	return target, nil
 }

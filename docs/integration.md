@@ -118,7 +118,7 @@ func TestEczaneGetList(t *testing.T) {
 }
 ```
 
-`BaseURL` yalnızca temel JSON API isteklerinin adresini değiştirir. CSV endpoint'leri sabit kaynak adresleri kullanabilir. Bu istekleri testte yakalamak için `BaseURL` yerine özel bir `HTTPClient` veya `RoundTripper` yapılandırın.
+`BaseURL` yalnızca temel JSON API isteklerinin adresini değiştirir. CKAN istekleri `CKANBaseURL` ve `CKANDumpBaseURL`, yeni Açık Veri API'si (`acikveriwapi.izmir.bel.tr`) istekleri `OpenDataBaseURL` alanını kullanır; testte bu alanları da sahte sunucuya yönlendirin. CSV endpoint'leri sabit kaynak adresleri kullanabilir. Bu istekleri testte yakalamak için `BaseURL` yerine özel bir `HTTPClient` veya `RoundTripper` yapılandırın.
 
 ## Yanıt ve hata yönetimi
 
