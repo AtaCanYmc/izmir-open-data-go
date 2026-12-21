@@ -4,7 +4,7 @@
 
 <h1 align="center">İzmir Open Data Go İstemcisi</h1>
 
-<p align="center">İzmir Büyükşehir Belediyesi açık veri servislerine erişmek için Go istemci kütüphanesi.</p>
+<p align="center">İzmir Büyükşehir Belediyesi açık veri servisleri için standart kütüphane tabanlı Go SDK, CLI ve MCP sunucusu.</p>
 
 <p align="center">
   <a href="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml">
@@ -16,16 +16,21 @@
   <a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go">
     <img src="https://pkg.go.dev/badge/github.com/AtaCanYmc/izmir-open-data-go.svg" alt="Go Reference">
   </a>
+  <a href="README.en.md">
+    <img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English">
+  </a>
 </p>
 
 ## Genel Bakış
 
-`izmir.New` tek bir istemci üzerinden 35 servis grubuna erişim sağlar. Kütüphane Go standart kütüphanesi dışında bağımlılık kullanmaz. Go 1.25.1 veya üzeri gerekir. İstek metotları `context.Context` alır.
+`izmir.New` tek bir istemci üzerinden 35 servis grubuna erişim sağlar. Ana SDK modülü Go standart kütüphanesi dışında bağımlılık kullanmaz ve Go 1.25.1 veya üzeri gerektirir. İstek metotları `context.Context` alır. Komut satırı aracı (`izmir`) ve salt okunur MCP sunucusu (`izmir-mcp`) ayrı bir [`cmd/`](cmd/README.md) modülünde yer alır.
 
 ## İçindekiler
 
 - [Hızlı Başlangıç](#hızlı-başlangıç)
 - [API ve Mimari](#api-ve-mimari)
+- [Depo Yapısı](#depo-yapısı)
+- [CLI ve MCP Sunucusu](#cli-ve-mcp-sunucusu)
 - [Test ve Geliştirme](#test-ve-geliştirme)
 - [Belgeler](#belgeler)
 - [Lisans](#lisans)
@@ -82,7 +87,7 @@ flowchart LR
 ```
 
 | Veri kaynağı | Kullanım örnekleri |
-| --- | --- |
+| :--- | :--- |
 | Open API | Hastaneler, eczaneler, canlı ulaşım verileri |
 | Açık Veri API | Baraj su durumu, su kalite raporları, askıda fatura |
 | CKAN | Veri kataloğu, sayfalı datastore sorguları, tablo indirme |
@@ -92,12 +97,39 @@ Büyük ESHOT CSV dosyaları `AllHatGuzergahlari` ve `AllHareketSaatleri` ile sa
 
 Endpoint grup ve metotlarının tam listesi için [endpoint kataloğuna](docs/endpoints.md) bakın.
 
-## Test ve Geliştirme
+## Depo Yapısı
 
-Canlı API testleri dışındaki testleri çalıştırın:
+```text
+.
+├── client/                  # HTTP istemci katmanı (Open API, Açık Veri API, CKAN, CSV)
+├── core/                    # Ortak modeller ve APIError / CKANError tipleri
+├── endpoints/               # 35 servis grubu ve birim testleri
+├── cmd/                     # Bağımsız Go modülü: izmir CLI ve izmir-mcp sunucusu
+├── docs/                    # Rehberler ve referans belgeleri
+├── examples/temel_kullanim/ # Derlenebilir örnek uygulama
+├── tests/                   # Canlı API ve entegrasyon testleri
+└── izmir.go                 # Ana Izmir cephesi ve New kurucusu
+```
+
+## CLI ve MCP Sunucusu
+
+`cmd/` modülü ana kütüphaneyi bağımlılıksız tutmak için ayrı bir `go.mod` kullanır.
 
 ```bash
-go test -short ./...
+cd cmd
+go run ./izmir health
+go run ./izmir search otopark --format table
+go run ./izmir-mcp
+```
+
+Komutlar ve çıktı biçimleri için [CLI referansına](docs/CLI.md), STDIO ve Streamable HTTP kurulumu için [MCP belgesine](docs/MCP.md) bakın.
+
+## Test ve Geliştirme
+
+Canlı API testleri dışındaki birim testlerini çalıştırın:
+
+```bash
+go test -short -race ./...
 ```
 
 CI kontrollerini yerel olarak çalıştırmak için:
@@ -106,12 +138,23 @@ CI kontrollerini yerel olarak çalıştırmak için:
 make ci
 ```
 
+`cmd/` modülü testleri:
+
+```bash
+cd cmd && go test -race ./...
+```
+
 ## Belgeler
 
 - [Entegrasyon rehberi](docs/integration.md)
 - [Endpoint kataloğu](docs/endpoints.md)
+- [CLI referansı](docs/CLI.md)
+- [MCP sunucusu](docs/MCP.md)
 - [Örnek uygulama](docs/examples.md)
 - [v0.2.0 geçiş notları](docs/migration-v0.2.0.md)
+- [Katkı rehberi](CONTRIBUTING.md)
+- [Güvenlik politikası](SECURITY.md)
+- [Yol haritası](ROADMAP.md)
 
 ## Lisans
 

@@ -1,0 +1,66 @@
+version: 2
+
+project_name: izmir-open-data-go
+
+before:
+  hooks:
+    - sh -c "cd cmd && go mod tidy"
+
+builds:
+  - id: izmir
+    dir: cmd
+    main: ./izmir
+    binary: izmir
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+  - id: izmir-mcp
+    dir: cmd
+    main: ./izmir-mcp
+    binary: izmir-mcp
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+brews:
+  - name: izmir
+    ids:
+      - default
+    repository:
+      owner: AtaCanYmc
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    homepage: "https://github.com/AtaCanYmc/izmir-open-data-go"
+    description: "CLI and MCP server for İzmir Metropolitan Municipality Open Data"
+    license: "Apache-2.0"
+    install: |
+      bin.install "izmir"
+      bin.install "izmir-mcp"
+    test: |
+      system "#{bin}/izmir", "--help"
+      system "#{bin}/izmir-mcp", "--help"

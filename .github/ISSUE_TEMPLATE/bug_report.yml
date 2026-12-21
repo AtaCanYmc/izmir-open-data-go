@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a bug in the Go SDK, CLI, or MCP server.
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: SDK / Go Version
+      placeholder: "v0.2.0 / go1.25.1"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: State the failing endpoint, method, or command and the observed error.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      render: go
+    validations:
+      required: true
