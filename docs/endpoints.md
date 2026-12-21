@@ -140,8 +140,19 @@ Kullanım: `izmirClient.IzmirimKart.<MethodName>(ctx)`
 Kullanım: `izmirClient.Izsu.<MethodName>(ctx)`
 
 - `GetSuUretimiDagilimi`
+- `GetSuUretimiDagilimiByYil`
 - `GetGunlukSuUretimi`
-- `GetBarajDolulukOranlari`
+- `GetCevreIlceSuAnalizi`
+- `GetSubeList`
+- `GetVezneList`
+- `GetBarajTesisleri`
+- `GetBarajSuDurumu`
+- `GetSuKaliteRaporu`
+- `GetSuKaliteRaporuGruplu`
+- `GetAskidaFaturaListesi`
+- `GetBarajDolulukOranlari` (kullanımdan kaldırıldı: servis 410 döndürüyor; yerine `GetBarajSuDurumu`)
+
+Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni Açık Veri API'sini (`acikveriwapi.izmir.bel.tr`) kullanır. Su kalitesi metotları `GetBarajTesisleri` yanıtındaki tesis kimliğini (UUID) alır.
 
 ## Iztek
 
