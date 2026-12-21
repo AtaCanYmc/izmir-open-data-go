@@ -1,102 +1,125 @@
-# Go Projelerine Entegrasyon Rehberi
+# Go Projelerine Entegrasyon
 
-`izmir-open-data-go` paketini mevcut veya yeni bir Go projesine dahil etmek için ihtiyacınız olan adımlar ve mimari yapı bilgileri bu rehberde açıklanmıştır.
+## Kurulum ve istemci oluşturma
 
-## 1. Paketi Yükleme
-
-Projenizin ana dizininde aşağıdaki komutu çalıştırarak paketi modülünüze dahil edin:
+Modülü projenize ekleyin:
 
 ```bash
 go get github.com/AtaCanYmc/izmir-open-data-go
 ```
 
-## 2. İstemci (Client) Başlatma
-
-Kütüphane, **Clean Architecture** kurallarına uygun modüler bir yapıya sahiptir. Paketi entegre etmenin en kolay yolu, projede sağlanan `izmir.New()` Facade fonksiyonunu kullanmaktır:
+`izmir.New` bütün endpoint gruplarını içeren istemciyi oluşturur:
 
 ```go
-import (
-	"github.com/AtaCanYmc/izmir-open-data-go"
-	"github.com/AtaCanYmc/izmir-open-data-go/client"
-)
-
-// Varsayılan ayarlarla başlatmak
-izmirClient := izmir.New()
-
-// Özel API Key ve ayarlar ile başlatmak (Gerekiyorsa)
-customClient := izmir.New(
-    client.WithAPIKey("sizin-api-anahtariniz"),
-)
+api := izmir.New()
 ```
 
-## 3. Context (Bağlam) Yönetimi
+API anahtarı gerekiyorsa istemci oluşturulurken `client.WithAPIKey` seçeneğini verin. Bu seçenek `client.Get` ile yapılan JSON isteklerine Bearer yetkilendirme başlığı ekler:
 
-Tüm endpoint metodları ilk parametre olarak `context.Context` alır. Bu, uygulamanızın (örneğin bir Web Sunucusu) istekleri iptal edebilmesine veya onlara bir zaman aşımı (Timeout) uygulayabilmesine imkân verir.
-
-**Timeout ile Kullanım Örneği:**
 ```go
-ctx, cancel := context.WithTimeout(context.Background(), 5 * time.Second)
-defer cancel() // 5 saniye dolunca istek arka planda iptal edilir
+api := izmir.New(client.WithAPIKey("API_KEY"))
+```
 
-// 5 saniye içinde cevap gelmezse err değişkenine timeout hatası düşer
-eczaneListesi, err := izmirClient.Eczaneler.GetNobetciList(ctx)
-if err != nil {
-    // Hatayı yönetin
+## Context ve zaman aşımı
+
+Endpoint metotları ilk parametre olarak `context.Context` alır. Zaman aşımı uygulamak için çağrıya bir deadline içeren context geçin:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"time"
+
+	"github.com/AtaCanYmc/izmir-open-data-go"
+)
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	api := izmir.New()
+	eczaneler, err := api.Eczaneler.GetNobetciList(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("%d nöbetçi eczane\n", len(eczaneler))
 }
 ```
 
-## 4. Bağımsız Paketleri (Endpoints) Doğrudan Kullanma
+## Tek endpoint kullanımı
 
-Eğer tüm servisleri hafızaya almak istemiyorsanız (ki Go için çok da önemli bir yük değildir), sadece ihtiyacınız olan uç noktayı (endpoint) `client` modülü aracılığıyla ayağa kaldırabilirsiniz:
+Tüm endpoint gruplarını oluşturmak istemiyorsanız `client.Client` ve ihtiyacınız olan endpoint yapıcısını doğrudan kullanabilirsiniz:
 
 ```go
+package main
+
 import (
 	"context"
+	"fmt"
+	"log"
+
 	"github.com/AtaCanYmc/izmir-open-data-go/client"
 	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
 )
 
 func main() {
-    // Sadece Core Client'i başlat
-    c := client.NewClient()
+	ctx := context.Background()
+	apiClient := client.NewClient()
+	eczanelerEndpoint := endpoints.NewEczanelerEndpoint(apiClient)
 
-    // Sadece Ulaşım (Eshot) servisini oluştur
-    eshot := endpoints.NewEshotEndpoint(c)
-
-    ctx := context.Background()
-    sonuclar, _ := eshot.GetDuragaYaklasanOtobusList(ctx, 12345)
+	eczaneler, err := eczanelerEndpoint.GetList(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("%d eczane\n", len(eczaneler))
 }
 ```
 
-## 5. Mock ve Birim Testleri (Unit Testing)
+## HTTP istemcisini özelleştirme ve test
 
-Kendi uygulamanızın iş mantığını (Business Logic) test ederken İzmir Açık Veri API'lerine gerçekten ağ isteği atmak yerine `httptest.Server` kullanarak `client.Client`'i mock'layabilirsiniz:
+`client.WithHTTPClient` özel bir HTTP istemcisi sağlar. Aşağıdaki test, Eczaneler endpoint'ini bir `httptest.Server` ile çalıştırır:
 
 ```go
+package integration_test
+
 import (
-    "net/http"
-    "net/http/httptest"
-    "testing"
-    
-    "github.com/AtaCanYmc/izmir-open-data-go/client"
-    "github.com/AtaCanYmc/izmir-open-data-go/endpoints"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	izmir "github.com/AtaCanYmc/izmir-open-data-go"
+	"github.com/AtaCanYmc/izmir-open-data-go/client"
 )
 
-func TestBenimUygulamam(t *testing.T) {
-    // Sahte (Mock) İzmir API Sunucusu
-    mockServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        w.Header().Set("Content-Type", "application/json")
-        w.Write([]byte(`[{"Adi": "Mock Eczane", "Bolge": "Konak"}]`))
-    }))
-    defer mockServer.Close()
+func TestEczaneGetList(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if _, err := w.Write([]byte(`[{"Adi":"Örnek Eczane","Bolge":"Konak"}]`)); err != nil {
+			t.Errorf("yanıt yazılamadı: %v", err)
+		}
+	}))
+	defer server.Close()
 
-    // Client'i mock sunucu adresiyle başlat
-    c := client.NewClient(client.WithHTTPClient(mockServer.Client()))
-    c.BaseURL = mockServer.URL + "/"
+	api := izmir.New(client.WithHTTPClient(server.Client()))
+	api.Client.BaseURL = server.URL
 
-    // Eczane endpointine bağlan
-    eczaneler := endpoints.NewEczanelerEndpoint(c)
-    
-    // Uygulama mantığınızı test edin...
+	eczaneler, err := api.Eczaneler.GetList(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(eczaneler) != 1 || eczaneler[0].Adi != "Örnek Eczane" {
+		t.Fatalf("beklenmeyen eczane yanıtı: %+v", eczaneler)
+	}
 }
 ```
+
+`BaseURL` yalnızca temel JSON API isteklerinin adresini değiştirir. CSV endpoint'leri sabit kaynak adresleri kullanabilir. Bu istekleri testte yakalamak için `BaseURL` yerine özel bir `HTTPClient` veya `RoundTripper` yapılandırın.
+
+## Yanıt ve hata yönetimi
+
+Endpoint metotları yanıt verisini ve `error` döndürür. HTTP durum kodu 400 veya üzerindeyse `client.Get` ve `client.GetCKAN`, `core.APIError` döndürür. CKAN yanıtında `success` alanı `false` ise `*core.CKANError` döner. Uygulama kodunda her çağrının hatasını kontrol edin.
