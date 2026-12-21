@@ -38,7 +38,24 @@ Bu yol haritası yön gösterir; tarihler veya teslimat taahhütleri içermez. M
 - API uyumluluk kontrolü (`apidiff.yml`), zamanlanmış canlı API testleri (`live-tests.yml`), CI kapsam çıktısı ve `cmd/` doğrulaması, `well-document-gate.yml` iş akışının commit SHA'sına sabitlenmesi.
 - Hedefli fuzz testleri (`FuzzParseRetryAfter`, `FuzzStreamCSV`) ve tekrarlanabilir CSV/CKAN performans ölçümleri (`BenchmarkStreamCSV`, `BenchmarkGetCSV`, `BenchmarkAllDatastoreRecords`).
 
-## Öncelik 2 ve sonrası
+## Öncelik 1: Veri modeli ve tip güvenliği
 
-- Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi, Tramvay planlanan sefer ve Vapur detay CSV modellerinin tiplenmesi.
-- Önbellek, GeoJSON dışa aktarımı gibi ek özellikler yalnızca kullanıcı talebi olursa ele alınır.
+- Eczane, İZSU tesis ve CKAN katalog modellerinde doğrulanmış eksik alanların eklenmesi.
+- Tramvay planlanan sefer ve Vapur detay CSV modellerinin tiplenmesi.
+- `specs/api-contract.v1.json` sözleşme testlerinin tüm 35 servis grubunu kapsayacak şekilde genişletilmesi.
+- `v0.3.0` sürümü öncesinde `apidiff` ile geriye dönük uyumluluk doğrulaması ve geçiş notları.
+
+## Öncelik 2: İstemci ergonomisi ve gözlemlenebilirlik
+
+- İsteğe bağlı `log/slog` yapılandırılmış istek/hata günlüğü (`WithLogger`) — yalnızca standart kütüphane.
+- HTTP yanıt önbellekleme için `ETag` / `If-None-Match` destekli isteğe bağlı `http.RoundTripper` sarmalayıcısı.
+- CBS ve ulaşım noktaları için standart `GeoJSON` (`FeatureCollection`) dönüştürücü yardımcıları.
+- Yüksek hacimli CKAN ve CSV akışlarında eşzamanlı sayfa/satır işleme örnekleri ve bellek profili ölçümleri.
+
+## Öncelik 3: CLI, MCP ve ekosistem
+
+- `izmir` CLI için etkileşimli veri seti gezgini (`izmir browse`) ve alan bazlı filtreleme (`--where`, `--select`).
+- `izmir` CLI çıktılarına `geojson` ve `markdown` biçimlerinin eklenmesi.
+- `izmir-mcp` sunucusuna alan-odaklı yüksek seviyeli araçların eklenmesi (nöbetçi eczane, yaklaşan otobüs, baraj doluluk, otopark durumu) ve kaynak (MCP Resources) desteği.
+- GoReleaser yayın iş akışının etiket tabanlı otomatikleştirilmesi ve Homebrew tap doğrulaması.
+- `docs/CLIENT.md` ile Go, JS ve Python SDK belgelerinin tam yapısal eşitliğe getirilmesi.
