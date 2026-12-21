@@ -122,4 +122,20 @@ func TestEczaneGetList(t *testing.T) {
 
 ## Yanıt ve hata yönetimi
 
-Endpoint metotları yanıt verisini ve `error` döndürür. HTTP durum kodu 400 veya üzerindeyse `client.Get` ve `client.GetCKAN`, `core.APIError` döndürür. CKAN yanıtında `success` alanı `false` ise `*core.CKANError` döner. Uygulama kodunda her çağrının hatasını kontrol edin.
+Endpoint metotları yanıt verisini ve `error` döndürür. HTTP durum kodu 400 veya üzerindeyse `client.Get`, `client.GetCKAN` ve `client.GetCSV`, `*core.APIError` döndürür. CKAN yanıtında `success` alanı `false` ise `*core.CKANError` döner. Uygulama kodunda her çağrının hatasını kontrol edin.
+
+`*core.APIError` şu alanları taşır:
+
+- `StatusCode` ve `Message`: HTTP durum kodu ve durum satırı, örneğin `404 Not Found`.
+- `URL`: başarısız olan isteğin adresi.
+- `Body`: yanıt gövdesinin ilk 4 KiB'ı. Servisler hatanın nedenini çoğunlukla burada açıklar, örneğin `{"Message":"Lutfen gecerli parametre giriniz."}`.
+- `RetryAfter`: sunucu `Retry-After` başlığı gönderdiyse beklenmesi istenen süre, yoksa sıfır.
+
+```go
+var apiErr *core.APIError
+if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusTooManyRequests {
+	time.Sleep(apiErr.RetryAfter)
+}
+```
+
+Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. Sınırı aşan yanıtlar `client.ErrResponseTooLarge` hatasıyla sonuçlanır. Varsayılan değer sıfırdır ve sınır uygulanmaz.
