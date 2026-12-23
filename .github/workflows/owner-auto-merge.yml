@@ -1,23 +1,62 @@
 name: Owner Auto-Merge
 
+# GitHub blocks pull_request_target on public repositories by default. The
+# plain pull_request event is enough here: branches of this repository get the
+# write token requested below, and forks never do.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
 
 permissions:
+  actions: write
+  checks: read
   contents: write
   pull-requests: write
+  statuses: read
+
+concurrency:
+  group: owner-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   auto-merge:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: github.event.pull_request.user.login == github.repository_owner && !github.event.pull_request.draft
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      - name: Approve and Enable Auto-Merge for Owner PR
+      # main has no required checks, so gh pr merge --auto would not wait.
+      - name: Wait for the Other Checks
         run: |
-          gh pr review --approve "$PR_URL"
-          gh pr merge --auto --squash "$PR_URL"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{ github.event.pull_request.html_url }}
+          while sleep 20; do
+            # gh exits non-zero while checks are pending or failed.
+            checks=$(gh pr checks "$PR" --json name,workflow,bucket || true)
+            state=$(jq -r '
+              map(select(.workflow != "Owner Auto-Merge"))
+              | if any(.bucket == "fail" or .bucket == "cancel") then "failed"
+                elif any(.bucket == "pending") or all(.workflow != "Go CI") then "pending"
+                else "passed" end' <<<"${checks:-[]}")
+            echo "checks: $state"
+            case "$state" in
+              passed) exit 0 ;;
+              failed) echo "::error::A check failed, so the pull request was not merged."; exit 1 ;;
+            esac
+          done
+
+      # GITHUB_TOKEN may not merge changes to .github/workflows; merge those by hand.
+      - name: Approve and Merge
+        run: |
+          gh pr review --approve "$PR"
+          gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR"
+
+      # A push made with GITHUB_TOKEN starts no workflows, so start them here.
+      - name: Start the Workflows of main
+        run: |
+          for workflow in ci.yml release-please.yml pages.yml packages.yml; do
+            gh workflow run "$workflow" --ref main
+          done
