@@ -201,6 +201,19 @@ func TestLiveEndpoints(t *testing.T) {
 		t.Logf("Success! Fetched %d dam statuses.", len(res.Data))
 	})
 
+	t.Run("Izsu - GetBarajTesisleri", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		res, err := izmirClient.Izsu.GetBarajTesisleri(ctx)
+		if err != nil {
+			t.Fatalf("Live request failed: %v", err)
+		}
+		if len(res.Data) == 0 {
+			t.Errorf("no facilities returned")
+		}
+		t.Logf("Success! Fetched %d facilities.", len(res.Data))
+	})
+
 	t.Run("Iztek - GetAskidaIzmirimKartIstatistik", func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()

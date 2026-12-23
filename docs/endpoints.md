@@ -180,6 +180,7 @@ v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
 Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni Açık Veri API'sini (`acikveriwapi.izmir.bel.tr`) kullanır.
 
 - `GetBarajSuDurumu`: boş seçeneklerle son günün, `Tarih` ile belirli bir günün, `Yil` ile belirtilen yılın verisini döndürür. `Tarih` ve `Yil` aynı anda verilemez.
+- `GetBarajTesisleri`: `IzsuTesis.Lang` alanının türü `*int`'tir. `v0.3.0` sürümünde `*string` olduğu için bu metot her canlı yanıtta çözümleme hatası veriyordu; alanı kullanan kodu yeni türe göre güncelleyin.
 - Su kalitesi metotları `GetBarajTesisleri` yanıtındaki `Data` dizisinden tesis kimliğini (UUID) alır. `time.Time{}` son analiz tarihini seçer. Gruplu rapor ölçü birimlerini ve standartları da içerir.
 - `GetAskidaFaturaListesi`: OData sayfalaması kullanır. `Limit` varsayılan olarak 100, en fazla 10.000 kayıttır. `Offset`, `Filter` ve `OrderBy` ile seçim yapılabilir. Kayıtlar `Value`, toplam kayıt sayısı `Count` alanındadır.
 
