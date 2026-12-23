@@ -1,0 +1,42 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+<link rel="canonical" href="{{.Base}}{{.Path}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{.Title}}">
+<meta property="og:description" content="{{.Description}}">
+<meta property="og:url" content="{{.Base}}{{.Path}}">
+<meta property="og:image" content="{{.Base}}og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{.Root}}logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&amp;family=Overpass:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{{.Root}}styles.css">
+<script src="{{.Root}}app.js" defer></script>
+{{end}}
+
+{{define "header"}}<a class="skip" href="#main">{{.T "İçeriğe geç" "Skip to content"}}</a>
+<header class="top">
+  <a class="brand" href="{{.Root}}{{if and (eq .Lang "en") (not .Doc)}}en/{{end}}"><img src="{{.Root}}logo.svg" width="28" height="28" alt="">izmir-open-data-go <span>v{{.Version}}</span></a>
+  <nav aria-label="{{.T "Ana menü" "Main menu"}}">
+    <a href="{{.Root}}docs/{{.T "integration" "CLIENT"}}.html">{{.T "Belgeler" "Docs"}}</a>
+    <a href="{{.Root}}docs/endpoints.html">{{.T "Metotlar" "Methods"}}</a>
+    <a href="{{.Repo}}">GitHub</a>
+    {{if not .Doc}}{{if eq .Lang "en"}}<a href="{{.Root}}" hreflang="tr" lang="tr">Türkçe</a>{{else}}<a href="{{.Root}}en/" hreflang="en" lang="en">English</a>{{end}}{{end}}
+  </nav>
+</header>
+{{end}}
+
+{{define "footer"}}<footer>
+  <p>{{.T "Bağımsız bir açık kaynak projedir, Apache 2.0 ile lisanslanmıştır. Veriler İzmir Büyükşehir Belediyesi açık veri servislerinden gelir." "An independent open source project under Apache 2.0. The data comes from the open data services of İzmir Metropolitan Municipality."}}</p>
+  <p>{{.T "Aynı veri diğer dillerde:" "The same data in other languages:"}} <a href="https://atacanymc.com.tr/izmir-open-data-py/">Python</a>, <a href="https://atacanymc.com.tr/izmir-open-data-js/">TypeScript</a></p>
+  <p><a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go">pkg.go.dev</a> <a href="{{.Repo}}/blob/main/CHANGELOG.md">{{.T "Değişiklik günlüğü" "Changelog"}}</a> <a href="{{.Repo}}/blob/main/CONTRIBUTING.md">{{.T "Katkı rehberi" "Contributing"}}</a> <a href="{{.Repo}}/blob/main/SECURITY.md">{{.T "Güvenlik" "Security"}}</a></p>
+</footer>
+</body>
+</html>
+{{end}}

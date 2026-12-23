@@ -1,49 +1,36 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/AtaCanYmc/izmir-open-data-py/main/assets/logo.png" width="300" alt="İzmir Open Data">
-</p>
+<p align="center"><img src="assets/routes.svg" width="960" alt="İzmir Körfezi çevresindeki ESHOT hatları, 200 numaralı havalimanı hattı turuncu"></p>
 
-<h1 align="center">İzmir Open Data Go İstemcisi</h1>
+<h1 align="center">İzmir Open Data Go</h1>
 
-<p align="center">İzmir Büyükşehir Belediyesi açık veri servisleri için standart kütüphane tabanlı Go SDK, CLI ve MCP sunucusu.</p>
+<p align="center">İzmir Büyükşehir Belediyesi açık veri servisleri için dış bağımlılığı olmayan Go SDK'sı, komut satırı aracı ve MCP sunucusu.</p>
 
 <p align="center">
-  <a href="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml">
-    <img src="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml/badge.svg" alt="CI">
-  </a>
-  <a href="https://go.dev">
-    <img src="https://img.shields.io/badge/Go-1.25.1+-00ADD8.svg?logo=go&logoColor=white" alt="Go 1.25.1+">
-  </a>
-  <a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go">
-    <img src="https://pkg.go.dev/badge/github.com/AtaCanYmc/izmir-open-data-go.svg" alt="Go Reference">
-  </a>
-  <a href="README.en.md">
-    <img src="https://img.shields.io/badge/lang-English-blue.svg" alt="English">
-  </a>
+  <a href="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml"><img src="https://github.com/AtaCanYmc/izmir-open-data-go/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/AtaCanYmc/izmir-open-data-go/releases/latest"><img src="https://img.shields.io/github/v/release/AtaCanYmc/izmir-open-data-go" alt="Son sürüm"></a>
+  <a href="https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go"><img src="https://pkg.go.dev/badge/github.com/AtaCanYmc/izmir-open-data-go.svg" alt="Go Reference"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/AtaCanYmc/izmir-open-data-go" alt="Apache 2.0"></a>
 </p>
 
-## Genel Bakış
+<p align="center">
+  <a href="https://atacanymc.com.tr/izmir-open-data-go/">Web sitesi</a> ·
+  <a href="docs/integration.md">Kılavuz</a> ·
+  <a href="docs/endpoints.md">Metotlar</a> ·
+  <a href="README.en.md">English</a>
+</p>
 
-`izmir.New` tek bir istemci üzerinden 35 servis grubuna erişim sağlar. Ana SDK modülü Go standart kütüphanesi dışında bağımlılık kullanmaz ve Go 1.25.1 veya üzeri gerektirir. İstek metotları `context.Context` alır. Komut satırı aracı (`izmir`) ve salt okunur MCP sunucusu (`izmir-mcp`) ayrı bir [`cmd/`](cmd/README.md) modülünde yer alır.
+Tek bir istemciyle ESHOT, metro, İZBAN ve vapur seferlerine, baraj doluluğuna, nöbetçi eczanelere, otoparklara ve belediyenin veri kataloğuna ulaşırsınız. 35 servis grubunun hepsi tipli Go yapıları döndürür. Üstteki harita da SDK ile okunan ESHOT güzergahlarından [çizildi](site/routemap/main.go).
 
-## İçindekiler
+## Kurulum
 
-- [Hızlı Başlangıç](#hızlı-başlangıç)
-- [API ve Mimari](#api-ve-mimari)
-- [Depo Yapısı](#depo-yapısı)
-- [CLI ve MCP Sunucusu](#cli-ve-mcp-sunucusu)
-- [Test ve Geliştirme](#test-ve-geliştirme)
-- [Belgeler](#belgeler)
-- [Lisans](#lisans)
-
-## Hızlı Başlangıç
-
-Modülü projenize ekleyin:
+Go 1.25.1 veya üzeri gerekir.
 
 ```bash
 go get github.com/AtaCanYmc/izmir-open-data-go
 ```
 
-Hastane kayıtlarını listeleyin:
+## İlk istek
+
+Barajların son doluluk oranları:
 
 ```go
 package main
@@ -52,109 +39,115 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"time"
 
-	"github.com/AtaCanYmc/izmir-open-data-go"
+	izmir "github.com/AtaCanYmc/izmir-open-data-go"
+	"github.com/AtaCanYmc/izmir-open-data-go/endpoints"
 )
 
 func main() {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
 	api := izmir.New()
-	hastaneler, err := api.Saglik.GetHastanelerList(ctx)
+	durum, err := api.Izsu.GetBarajSuDurumu(context.Background(), endpoints.IzsuBarajSuDurumuOptions{})
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	fmt.Printf("%d hastane kaydı alındı\n", hastaneler.KayitSayisi)
+	for _, baraj := range durum.Data {
+		if ad := baraj.DamWellFacility.Name; ad != nil {
+			fmt.Printf("%-30s %%%.2f\n", *ad, baraj.OccupancyRate)
+		}
+	}
 }
 ```
 
-## API ve Mimari
-
-`izmir.New` tüm endpoint gruplarını aynı `client.Client` örneğiyle oluşturur. `client` paketi dört veri kaynağına yapılan istekleri yönetir.
-
-<img src="assets/architecture.svg" alt="Mimari diyagram: Uygulama, izmir.New, endpoint grupları ve paylaşılan client.Client üzerinden Open API, Açık Veri API, CKAN ve CSV veri kaynaklarına HTTP istekleri" width="960">
-
-| Veri kaynağı | Kullanım örnekleri |
-| :--- | :--- |
-| Open API | Hastaneler, eczaneler, canlı ulaşım verileri |
-| Açık Veri API | Baraj su durumu, su kalite raporları, askıda fatura |
-| CKAN | Veri kataloğu, sayfalı datastore sorguları, tablo indirme |
-| CSV | ESHOT güzergahları, hareket saatleri, durak mesafeleri |
-
-Büyük ESHOT CSV dosyaları `AllHatGuzergahlari` ve `AllHareketSaatleri` ile satır satır okunabilir. CKAN tablolarında `endpoints.AllDatastoreRecords[T]` sayfaları otomatik dolaşır. Zaman aşımı, isteğe bağlı yeniden deneme ve yanıt boyutu sınırı için [entegrasyon rehberine](docs/integration.md) bakın.
-
-Endpoint grup ve metotlarının tam listesi için [endpoint kataloğuna](docs/endpoints.md) bakın.
-
-## Depo Yapısı
+24 Aralık 2026 çıktısı:
 
 ```text
-.
-├── client/                  # HTTP istemci katmanı (Open API, Açık Veri API, CKAN, CSV)
-├── core/                    # Ortak modeller ve APIError / CKANError tipleri
-├── endpoints/               # 35 servis grubu ve birim testleri
-├── cmd/                     # Bağımsız Go modülü: izmir CLI ve izmir-mcp sunucusu
-├── docs/                    # Rehberler ve referans belgeleri
-├── examples/temel_kullanim/ # Derlenebilir örnek uygulama
-├── tests/                   # Canlı API ve entegrasyon testleri
-└── izmir.go                 # Ana Izmir cephesi ve New kurucusu
+Tahtalı Barajı                 %38.77
+Balçova Barajı                 %32.17
+Ürkmez Barajı                  %63.61
+Gördes Barajı                  %25.97
+Alaçatı Kutlu Aktaş Barajı     %55.94
 ```
 
-## CLI ve MCP Sunucusu
+## Büyük dosyaları akışla okuyun
 
-`cmd/` modülü ana kütüphaneyi bağımlılıksız tutmak için ayrı bir `go.mod` kullanır.
+ESHOT güzergah dosyası 572.164 satırdır. `AllHatGuzergahlari` satırları indirdikçe verir ve en fazla 4 MiB bellek kullanır; aynı dosyayı `GetHatGuzergahlari` ile tek seferde almak 58 MiB ister.
 
-```bash
-cd cmd
-go run ./izmir health
-go run ./izmir search otopark --format table
-go run ./izmir-mcp
+```go
+for nokta, err := range api.Eshot.AllHatGuzergahlari(ctx) {
+	if err != nil {
+		return err
+	}
+	if nokta.HatNo == 200 {
+		fmt.Println(nokta.Enlem, nokta.Boylam)
+	}
+}
 ```
 
-### Docker ile Hızlı Başlangıç (GHCR)
+CKAN tablolarında aynı işi `endpoints.AllDatastoreRecords[T]` yapar ve sayfaları kendisi dolaşır.
+
+## Hatalara hazırlanın
+
+Yeniden deneme varsayılan olarak kapalıdır. Açtığınızda ağ hataları ile 408, 429 ve geçici 5xx yanıtları artan beklemeyle tekrarlanır:
+
+```go
+api := izmir.New(client.WithRetry(client.RetryPolicy{MaxRetries: 3}))
+
+_, err := api.Eczaneler.GetNobetciList(ctx)
+var apiErr *core.APIError
+if errors.As(err, &apiErr) {
+	log.Printf("%d %s: %s", apiErr.StatusCode, apiErr.URL, apiErr.Body)
+}
+```
+
+Zaman aşımı, yanıt boyutu sınırı, günlükleme ve test için [entegrasyon kılavuzuna](docs/integration.md) bakın.
+
+## Veriler nereden geliyor
+
+| Kaynak | Örnek veriler |
+| :--- | :--- |
+| Open API | Yaklaşan otobüsler, nöbetçi eczaneler, sağlık ve kamu kurumları |
+| Açık Veri API | Baraj su durumu, su kalite raporları, askıda fatura |
+| CKAN | Veri kataloğu, otopark ücretleri, trafik ölçümleri |
+| CSV dosyaları | ESHOT hatları, durakları, güzergahları ve hareket saatleri |
+
+<img src="assets/architecture.svg" alt="Mimari: uygulama, izmir.New, endpoint grupları ve paylaşılan istemci üzerinden dört veri kaynağına istek" width="960">
+
+## CLI ve MCP sunucusu
+
+İki araç da ayrı [`cmd/`](cmd/README.md) modülündedir, böylece SDK bağımlılıksız kalır. Hazır ikili dosya henüz yayımlanmadı; kaynaktan kurun:
 
 ```bash
-docker pull ghcr.io/atacanymc/izmir-open-data-go:main
+git clone https://github.com/AtaCanYmc/izmir-open-data-go
+cd izmir-open-data-go/cmd
+go install ./izmir ./izmir-mcp
+```
+
+```bash
+izmir search otopark --rows 3
+izmir get metro/istasyonlar --select Adi,Enlem,Boylam --format csv
+```
+
+MCP sunucusu Docker ile kurulum yapmadan da çalışır:
+
+```bash
 docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:main
-docker run --rm -p 8080:8080 ghcr.io/atacanymc/izmir-open-data-go:main --http :8080
 ```
 
-Komutlar ve çıktı biçimleri için [CLI referansına](docs/CLI.md), STDIO ve Streamable HTTP kurulumu için [MCP belgesine](docs/MCP.md) bakın.
-
-## Test ve Geliştirme
-
-Canlı API testleri dışındaki birim testlerini çalıştırın:
-
-```bash
-go test -short -race ./...
-```
-
-CI kontrollerini yerel olarak çalıştırmak için:
-
-```bash
-make ci
-```
-
-`cmd/` modülü testleri:
-
-```bash
-cd cmd && go test -race ./...
-```
+Ayrıntılar: [CLI başvurusu](docs/CLI.md), [MCP kılavuzu](docs/MCP.md).
 
 ## Belgeler
 
-- [Entegrasyon rehberi](docs/integration.md)
-- [Endpoint kataloğu](docs/endpoints.md)
-- [CLI referansı](docs/CLI.md)
-- [MCP sunucusu](docs/MCP.md)
-- [Örnek uygulama](docs/examples.md)
-- [v0.2.0 geçiş notları](docs/migration-v0.2.0.md)
-- [Katkı rehberi](CONTRIBUTING.md)
-- [Güvenlik politikası](SECURITY.md)
-- [Yol haritası](ROADMAP.md)
+| Belge | İçerik |
+| :--- | :--- |
+| [Entegrasyon](docs/integration.md) | Context, yeniden deneme, hata yönetimi, akış, sayfalama ve test |
+| [Metotlar](docs/endpoints.md) | Bütün servisler ve imzalar |
+| [Örnekler](docs/examples.md) | Çalıştırılabilir programlar |
+| [client paketi](docs/CLIENT.md) | İstemci seçenekleri ve ETag önbelleği (İngilizce) |
+| Geçiş notları | [v0.3.0](docs/migration-v0.3.0.md), [v0.2.0](docs/migration-v0.2.0.md) |
+| Proje | [Katkı rehberi](CONTRIBUTING.md), [yol haritası](ROADMAP.md), [güvenlik](SECURITY.md), [değişiklikler](CHANGELOG.md) |
+
+Aynı veri diğer dillerde: [Python](https://github.com/AtaCanYmc/izmir-open-data-py), [TypeScript](https://github.com/AtaCanYmc/izmir-open-data-js).
 
 ## Lisans
 
-Apache License 2.0. Ayrıntılar için [`LICENSE`](LICENSE) dosyasına bakın.
+[Apache License 2.0](LICENSE)

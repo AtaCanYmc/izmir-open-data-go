@@ -1,0 +1,27 @@
+{{define "doc.html"}}{{template "head" .}}</head>
+<body class="docs">
+{{template "header" .}}
+<div class="shell">
+  <details class="menu" open>
+    <summary>{{.T "Belge menüsü" "Documentation menu"}}</summary>
+    <nav aria-label="{{.T "Belgeler" "Documentation"}}" lang="tr">
+      {{$cur := .Doc}}{{range .Groups}}<h2>{{.Name}}</h2>
+      <ul>{{range .Docs}}<li><a href="{{.Page}}"{{if eq .File $cur.File}} aria-current="page"{{end}}>{{.Title}}</a>{{if .English}} <small>İngilizce</small>{{end}}</li>{{end}}</ul>
+      {{end}}
+    </nav>
+  </details>
+  <main id="main">
+    {{if eq .Doc.File "endpoints.md"}}<div class="filter">
+      <label for="filter">Metot veya servis ara</label>
+      <input id="filter" type="search" placeholder="Örneğin durak, su, eczane" autocomplete="off">
+      <output id="count" for="filter">{{.Services}} serviste {{.Methods}} metot</output>
+    </div>{{end}}
+    <article>{{.Doc.Body}}</article>
+    <p class="edit"><a href="{{.Repo}}/blob/main/docs/{{.Doc.File}}">{{.T "Bu sayfanın kaynağı GitHub'da" "Source of this page on GitHub"}}</a></p>
+  </main>
+  {{if .Doc.Sections}}<nav class="toc" aria-label="{{.T "Bu sayfada" "On this page"}}">
+    <h2>{{.T "Bu sayfada" "On this page"}}</h2>
+    <ul>{{range .Doc.Sections}}<li><a href="#{{.ID}}">{{.Text}}</a></li>{{end}}</ul>
+  </nav>{{end}}
+</div>
+{{template "footer" .}}{{end}}

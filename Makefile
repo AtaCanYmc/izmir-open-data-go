@@ -11,7 +11,7 @@ EXAMPLE_DIR ?= examples/temel_kullanim
 STATICCHECK ?= honnef.co/go/tools/cmd/staticcheck@v0.8.2
 GOVULNCHECK ?= golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
-.PHONY: help ci lint fmt fmt-check vet test test-short test-live test-race cover cover-html build-example run-example tidy clean
+.PHONY: help ci lint fmt fmt-check vet test test-short test-live test-race cover cover-html build-example run-example site site-test tidy clean
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -57,6 +57,12 @@ cover: ## Run unit tests with coverage report
 
 cover-html: cover ## Generate and open an HTML coverage report
 	$(GO) tool cover -html=$(COVERAGE_FILE)
+
+site: ## Build the GitHub Pages site into site/dist
+	cd site && $(GO) run . -out dist
+
+site-test: ## Check the site: links, navigation and method coverage
+	cd site && $(GO) vet ./... && $(GO) test ./...
 
 tidy: ## Tidy go.mod (stdlib-only project; verify no drift)
 	$(GO) mod tidy

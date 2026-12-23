@@ -8,7 +8,7 @@ This directory is an independent Go module (`github.com/AtaCanYmc/izmir-open-dat
 
 | Binary | Entry Point | Purpose |
 | :--- | :--- | :--- |
-| `izmir` | `./izmir` | CLI for querying Open API, Open Data API, and CKAN datasets in `table`, `json`, `ndjson`, or `csv` format. |
+| `izmir` | `./izmir` | CLI for querying Open API, Open Data API, and CKAN datasets as `table`, `json`, `ndjson`, `csv`, `markdown`, or `geojson`. |
 | `izmir-mcp` | `./izmir-mcp` | Read-only MCP server supporting STDIO (default) and Streamable HTTP (`/mcp`). |
 
 ## Quick Start

@@ -1,4 +1,8 @@
-# Kullanım Örneği
+# Örnekler
+
+Bu sayfadaki programların hepsi tek başına çalışır ve canlı servislere istek gönderir.
+
+## Temel kullanım
 
 Depoda bulunan örnek uygulama `examples/temel_kullanim/main.go` dosyasındadır. Hastaneleri, nöbetçi eczaneleri ve muhtarlıkları sorgular.
 

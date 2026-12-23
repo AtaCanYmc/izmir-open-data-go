@@ -13,6 +13,7 @@ Go client library for İzmir Metropolitan Municipality Open Data. No external de
   - `StreamCSV` → `iter.Seq2[map[string]string, error]` keyed by header, read row by row (BOM dropped, short rows padded with ""); `GetCSV` collects it into `[]map[string]string`. Endpoints map rows with `fetchCSV`/`streamCSV` and the `csvRow` helpers in `endpoints/csvrow.go`, which fail on malformed values and on columns missing from the header. Delimiter differs per source: usually `;`, but Metro, the air-quality stations and the Çiğli tram file use `,`. Check a new file's header before picking one.
   - CSV endpoints use hardcoded absolute `openfiles.izmir.bel.tr` / `acikveri.bizizmir.com` URLs, so overriding `BaseURL` in tests does not intercept them.
 - `core/` — shared structs and `APIError`/`CKANError`.
+- `site/` — separate Go module that builds the GitHub Pages site from `docs/*.md` (`make site`, `make site-test`). Its build fails if `docs/endpoints.md` misses an exported endpoint method, a service is not in `themes`, or a doc is not in `newDocGroups` (both in `site/main.go`). `.github/workflows/pages.yml` tests it on PRs and deploys from `main`.
 - `docs/`, `README.md` — Turkish prose; keep in sync when adding public endpoints (`docs/endpoints.md` lists all methods). Code comments are English.
 
 ## Commands

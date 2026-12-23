@@ -1,22 +1,22 @@
-# İzmir Open Data Tüm Endpointler (API Uç Noktaları)
+# Metotlar
 
-Bu belge `izmir-open-data-go` kütüphanesinin desteklediği tüm servisleri ve fonksiyonlarını içerir. Tüm metotlar ilk parametre olarak `ctx context.Context` alır. Aşağıda her metodun parametreleri gösterilmiştir.
+Bütün servis grupları ve metot imzaları. `api`, `izmir.New()` ile oluşturulan istemcidir; örneğin `api.Metro.GetIstasyonList(ctx)`. Her metot ilk parametre olarak `context.Context` alır. Dönüş tiplerinin alanları için [pkg.go.dev](https://pkg.go.dev/github.com/AtaCanYmc/izmir-open-data-go/endpoints) sayfasına bakın.
 
 ## Afetler
 
-İstemci alanı: `izmirClient.Afetler`
+İstemci alanı: `api.Afetler`
 
 - `GetAcilDurumToplanmaAlanlari(ctx)`
 
 ## Bisim
 
-İstemci alanı: `izmirClient.Bisim`
+İstemci alanı: `api.Bisim`
 
 - `GetIstasyonList(ctx)`
 
 ## CKAN
 
-İstemci alanı: `izmirClient.CKAN`
+İstemci alanı: `api.CKAN`
 
 `acikveri.bizizmir.com` CKAN API'sinin katalog ve datastore metotları.
 
@@ -31,8 +31,8 @@ Bu belge `izmir-open-data-go` kütüphanesinin desteklediği tüm servisleri ve 
 
 Kayıtları bir struct tipine çözmek için paket fonksiyonlarını kullanın:
 
-- `endpoints.SearchDatastore[T](ctx, izmirClient.Client, resourceID, opts)`: tek sayfa.
-- `endpoints.AllDatastoreRecords[T](ctx, izmirClient.Client, resourceID, opts)`: tüm sayfaları dolaşan `iter.Seq2[T, error]`.
+- `endpoints.SearchDatastore[T](ctx, api.Client, resourceID, opts)`: tek sayfa.
+- `endpoints.AllDatastoreRecords[T](ctx, api.Client, resourceID, opts)`: tüm sayfaları dolaşan `iter.Seq2[T, error]`.
 
 CKAN tabanlı İZUM, itfaiye istatistikleri ve tuvalet metotları `CKANDatastoreSearchOptions` ile tek sayfa döndürür. `Otopark.GetUcretler` de CKAN kullanır ve sayfalama için `limit` ile `offset` alır. Sonuçta kayıtlar `Records`, toplam kayıt sayısı `Total` alanındadır. Kaynak kimlikleri `endpoints.IzumHizVeSureResource` gibi sabitlerdir; tüm kayıtları dolaşmak veya tabloyu `DumpDatastore` ile indirmek için bunları kullanın.
 
@@ -41,7 +41,7 @@ Sayfalama parametreleri negatif olamaz. `AllDatastoreRecords` varsayılan olarak
 Büyük tablolar için sayfalı yineleyiciyi tercih edin. `DumpDatastore` tüm tabloyu tek istekte belleğe alır. Ayrıntılar için [CKAN sayfalama ve bellek kullanımı](integration.md#ckan-sayfalama-ve-bellek-kullanımı) bölümüne bakın.
 
 ```go
-for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](ctx, izmirClient.Client, endpoints.TuvaletAkilliResource, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
+for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](ctx, api.Client, endpoints.TuvaletAkilliResource, endpoints.CKANDatastoreSearchOptions{Limit: 100}) {
 	if err != nil {
 		return err
 	}
@@ -51,7 +51,7 @@ for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](c
 
 ## Cografi
 
-İstemci alanı: `izmirClient.Cografi`
+İstemci alanı: `api.Cografi`
 
 - `GetAdaYarimadaList(ctx)`
 - `GetBurunlarList(ctx)`
@@ -64,14 +64,14 @@ for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](c
 
 ## Eczaneler
 
-İstemci alanı: `izmirClient.Eczaneler`
+İstemci alanı: `api.Eczaneler`
 
 - `GetNobetciList(ctx)`
 - `GetList(ctx)`
 
 ## Egitim
 
-İstemci alanı: `izmirClient.Egitim`
+İstemci alanı: `api.Egitim`
 
 - `GetEngelliOkullariList(ctx)`
 - `GetAnaokullarList(ctx)`
@@ -88,7 +88,7 @@ for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](c
 
 ## Eshot
 
-İstemci alanı: `izmirClient.Eshot`
+İstemci alanı: `api.Eshot`
 
 - `GetHatlar(ctx)`
 - `GetHareketSaatleri(ctx)`
@@ -108,7 +108,7 @@ for kayit, err := range endpoints.AllDatastoreRecords[endpoints.AkilliTuvalet](c
 
 ## Etkinlikler
 
-İstemci alanı: `izmirClient.Etkinlikler`
+İstemci alanı: `api.Etkinlikler`
 
 - `GetList(ctx)`
 - `GetEtkinlikById(ctx, etkinlikId int)` → `*IzmirEtkinlikDetay`
@@ -122,13 +122,13 @@ v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
 
 ## Hizmet
 
-İstemci alanı: `izmirClient.Hizmet`
+İstemci alanı: `api.Hizmet`
 
 - `GetHizmetNoktaList(ctx)`
 
 ## Iklim
 
-İstemci alanı: `izmirClient.Iklim`
+İstemci alanı: `api.Iklim`
 
 - `GetGununHavaKalitesi(ctx)`
 - `GetGunlukHavaKalitesiOlcumleri(ctx, tarih string)`
@@ -136,7 +136,7 @@ v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
 
 ## Itfaiye
 
-İstemci alanı: `izmirClient.Itfaiye`
+İstemci alanı: `api.Itfaiye`
 
 - `GetGruplar(ctx)`
 - `GetAcilMudahaleIstatistigi(ctx, opts CKANDatastoreSearchOptions)`
@@ -144,7 +144,7 @@ v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
 
 ## Izban
 
-İstemci alanı: `izmirClient.Izban`
+İstemci alanı: `api.Izban`
 
 - `GetTarife(ctx, binisIstasyonuId, inisIstasyonuId, aktarma, httMi int)`
 - `GetIstasyonList(ctx)`
@@ -153,13 +153,13 @@ v0.2.0'da değişmiştir. Servis bazı kimlikler için tüm detay alanlarını
 
 ## IzmirimKart
 
-İstemci alanı: `izmirClient.IzmirimKart`
+İstemci alanı: `api.IzmirimKart`
 
 - `GetDolumNoktalari(ctx)`
 
 ## Izsu
 
-İstemci alanı: `izmirClient.Izsu`
+İstemci alanı: `api.Izsu`
 
 - `GetSuUretimiDagilimi(ctx)`
 - `GetSuUretimiDagilimiByYil(ctx, yil int)`
@@ -185,13 +185,13 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Iztek
 
-İstemci alanı: `izmirClient.Iztek`
+İstemci alanı: `api.Iztek`
 
 - `GetAskidaIzmirimKartIstatistik(ctx)`
 
 ## Izum
 
-İstemci alanı: `izmirClient.Izum`
+İstemci alanı: `api.Izum`
 
 İZUM otoparkları için `Otopark.GetList`, trafik kameraları için `Trafik.GetKameraList` kullanın.
 
@@ -201,7 +201,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Kamu
 
-İstemci alanı: `izmirClient.Kamu`
+İstemci alanı: `api.Kamu`
 
 - `GetBankalarList(ctx)`
 - `GetBelediyelerList(ctx)`
@@ -222,7 +222,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Kutuphane
 
-İstemci alanı: `izmirClient.Kutuphane`
+İstemci alanı: `api.Kutuphane`
 
 - `GetKutuphanelerList(ctx)`
 - `GetKulturMerkezleriList(ctx)`
@@ -235,7 +235,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Metro
 
-İstemci alanı: `izmirClient.Metro`
+İstemci alanı: `api.Metro`
 
 - `GetIstasyonList(ctx)`
 - `GetSeferSaatleri(ctx)`
@@ -243,20 +243,20 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Muhtarliklar
 
-İstemci alanı: `izmirClient.Muhtarliklar`
+İstemci alanı: `api.Muhtarliklar`
 
 - `GetList(ctx)`
 
 ## Otopark
 
-İstemci alanı: `izmirClient.Otopark`
+İstemci alanı: `api.Otopark`
 
 - `GetList(ctx)`
 - `GetUcretler(ctx, limit int, offset int)`
 
 ## Pazarlar
 
-İstemci alanı: `izmirClient.Pazarlar`
+İstemci alanı: `api.Pazarlar`
 
 - `GetList(ctx)`
 - `GetBalikHalFiyatlari(ctx, tarih string)`
@@ -264,7 +264,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Plaj
 
-İstemci alanı: `izmirClient.Plaj`
+İstemci alanı: `api.Plaj`
 
 - `GetPlajlarList(ctx)`
 - `GetHamamlarList(ctx)`
@@ -274,7 +274,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Saglik
 
-İstemci alanı: `izmirClient.Saglik`
+İstemci alanı: `api.Saglik`
 
 - `GetAcilYardimIstasyonlariList(ctx)`
 - `GetAileSagligiMerkezleriList(ctx)`
@@ -292,7 +292,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Sosyal
 
-İstemci alanı: `izmirClient.Sosyal`
+İstemci alanı: `api.Sosyal`
 
 - `GetAileDayanismaMerkezleriList(ctx)`
 - `GetCocukGenclikMerkezleriList(ctx)`
@@ -303,7 +303,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Spor
 
-İstemci alanı: `izmirClient.Spor`
+İstemci alanı: `api.Spor`
 
 - `GetHipodromList(ctx)`
 - `GetSporSalonlariList(ctx)`
@@ -312,13 +312,13 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Taksi
 
-İstemci alanı: `izmirClient.Taksi`
+İstemci alanı: `api.Taksi`
 
 - `GetDurakList(ctx)`
 
 ## Tarihi
 
-İstemci alanı: `izmirClient.Tarihi`
+İstemci alanı: `api.Tarihi`
 
 - `GetAntikKentlerList(ctx)`
 - `GetAntikKentYapilariList(ctx)`
@@ -330,13 +330,13 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Trafik
 
-İstemci alanı: `izmirClient.Trafik`
+İstemci alanı: `api.Trafik`
 
 - `GetKameraList(ctx)`
 
 ## Tramvay
 
-İstemci alanı: `izmirClient.Tramvay`
+İstemci alanı: `api.Tramvay`
 
 - `GetHatList(ctx)`
 - `GetSeferList(ctx)` (kullanımdan kaldırıldı, yerine `GetSeferSiklikList`)
@@ -348,7 +348,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Tren
 
-İstemci alanı: `izmirClient.Tren`
+İstemci alanı: `api.Tren`
 
 - `GetTrenGarlariList(ctx)`
 - `GetHavaalaniList(ctx)`
@@ -357,7 +357,7 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## TuruncuCember
 
-İstemci alanı: `izmirClient.TuruncuCember`
+İstemci alanı: `api.TuruncuCember`
 
 - `GetIsletmeler(ctx)`
 - `GetIsletme(ctx, id int)`
@@ -365,14 +365,14 @@ Baraj tesisleri, baraj su durumu, su kalitesi ve askıda fatura metotları yeni 
 
 ## Tuvalet
 
-İstemci alanı: `izmirClient.Tuvalet`
+İstemci alanı: `api.Tuvalet`
 
 - `GetAkilliTuvaletler(ctx, opts CKANDatastoreSearchOptions)`
 - `GetModulerTuvaletler(ctx, opts CKANDatastoreSearchOptions)`
 
 ## Vapur
 
-İstemci alanı: `izmirClient.Vapur`
+İstemci alanı: `api.Vapur`
 
 - `GetHareketSaatleri(ctx, kalkis, varis string, gunTipi int, detay int)`
 - `GetCalismaGunleri(ctx)`
@@ -389,6 +389,6 @@ Ayrıntılar için [geçiş notlarına](migration-v0.2.0.md#vapur-iskele-seferle
 
 ## Wizmirnet
 
-İstemci alanı: `izmirClient.Wizmirnet`
+İstemci alanı: `api.Wizmirnet`
 
 - `GetList(ctx)`
