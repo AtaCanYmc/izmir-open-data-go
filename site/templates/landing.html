@@ -47,7 +47,7 @@
     <div>
       <h3>{{.T "Yapay zeka asistanında" "In an AI assistant"}}</h3>
       <p>{{.T "izmir-mcp, asistanınıza yaklaşan otobüsleri, nöbetçi eczaneleri, baraj ve otopark durumunu sorma yeteneği verir. Yalnızca okur." "izmir-mcp lets your assistant ask about approaching buses, on-duty pharmacies, dams and car parks. It is read-only."}}</p>
-      {{code "json" "{\n  \"mcpServers\": {\n    \"izmir\": {\n      \"command\": \"docker\",\n      \"args\": [\"run\", \"--rm\", \"-i\",\n        \"ghcr.io/atacanymc/izmir-open-data-go:main\"]\n    }\n  }\n}"}}
+      {{code "json" "{\n  \"mcpServers\": {\n    \"izmir\": {\n      \"command\": \"docker\",\n      \"args\": [\"run\", \"--rm\", \"-i\",\n        \"ghcr.io/atacanymc/izmir-open-data-go:latest\"]\n    }\n  }\n}"}}
       <p><a href="{{.Root}}docs/MCP.html">{{.T "MCP kılavuzu (İngilizce)" "MCP guide"}}</a></p>
     </div>
   </div>

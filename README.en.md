@@ -116,13 +116,17 @@ The [client reference](docs/CLIENT.md) covers logging, caching and response size
 
 ## CLI and MCP server
 
-Both tools live in the separate [`cmd/`](cmd/README.md) module, which keeps the SDK free of dependencies. Prebuilt binaries are not published yet, so install from source:
+Both tools live in the separate [`cmd/`](cmd/README.md) module, which keeps the SDK free of dependencies. The [latest release](https://github.com/AtaCanYmc/izmir-open-data-go/releases/latest) has prebuilt archives for Linux, macOS and Windows, each containing both tools. To install from a terminal, follow the [installation steps](docs/CLI.md#installation).
+
+You can also build from source with Go:
 
 ```bash
 git clone https://github.com/AtaCanYmc/izmir-open-data-go
 cd izmir-open-data-go/cmd
 go install ./izmir ./izmir-mcp
 ```
+
+Then:
 
 ```bash
 izmir search otopark --rows 3
@@ -132,7 +136,7 @@ izmir get metro/istasyonlar --select Adi,Enlem,Boylam --format csv
 The MCP server also runs from Docker with nothing to install:
 
 ```bash
-docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:main
+docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:latest
 ```
 
 Details: [CLI reference](docs/CLI.md), [MCP guide](docs/MCP.md).

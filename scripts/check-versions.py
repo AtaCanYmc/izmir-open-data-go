@@ -46,12 +46,18 @@ def main():
                         f"{extra['path']} ({extra['jsonpath']}): {actual} != {expected}"
                     )
             else:
-                found = False
+                found = in_block = False
                 for line in path.read_text().splitlines():
-                    if "x-release-please-version" not in line:
+                    if "x-release-please-start-version" in line:
+                        in_block = True
+                        continue
+                    if "x-release-please-end" in line:
+                        in_block = False
+                        continue
+                    match = VERSION_RE.search(line)
+                    if "x-release-please-version" not in line and not (in_block and match):
                         continue
                     found = True
-                    match = VERSION_RE.search(line)
                     if not match or match.group(0) != expected:
                         actual = match.group(0) if match else "none"
                         failures.append(f"{extra['path']}: {actual} != {expected}")
