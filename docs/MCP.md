@@ -6,8 +6,15 @@
 
 ## Installation
 
+Run the published container image, or install from source with Go 1.25.1 or newer.
+
 ```bash
-cd cmd
+docker pull ghcr.io/atacanymc/izmir-open-data-go:main
+```
+
+```bash
+git clone https://github.com/AtaCanYmc/izmir-open-data-go
+cd izmir-open-data-go/cmd
 go install ./izmir-mcp
 ```
 
@@ -33,7 +40,27 @@ Streamable HTTP mode:
 izmir-mcp --http :8080
 ```
 
-Example MCP client configuration (STDIO):
+With Docker:
+
+```bash
+docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:main
+docker run --rm -p 8080:8080 ghcr.io/atacanymc/izmir-open-data-go:main --http :8080
+```
+
+Example MCP client configuration for Docker (STDIO):
+
+```json
+{
+  "mcpServers": {
+    "izmir-open-data": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "ghcr.io/atacanymc/izmir-open-data-go:main"]
+    }
+  }
+}
+```
+
+Example configuration for an installed binary (STDIO):
 
 ```json
 {

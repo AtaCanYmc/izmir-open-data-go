@@ -1,26 +1,19 @@
 # Roadmap — İzmir Open Data Go
 
-This roadmap reflects the verified state of `origin/main` (`166393f`). It sets direction and scope without date commitments. The root Go SDK module (`go.mod`, no `go.sum`) remains strictly standard-library-only; CLI and MCP binaries live in the isolated `cmd/` module (`cmd/go.mod`).
+This roadmap reflects the state of `main` after `v0.3.0`. It sets direction and scope without date commitments. The root Go SDK module (`go.mod`, no `go.sum`) remains strictly standard-library-only; CLI and MCP binaries live in the isolated `cmd/` module (`cmd/go.mod`).
 
 ## Current Status
 
-- **Latest release:** [`v0.2.0`](https://github.com/AtaCanYmc/izmir-open-data-go/releases/tag/v0.2.0) (Release PR [#3](https://github.com/AtaCanYmc/izmir-open-data-go/pull/3) merged; `.release-please-manifest.json` at `0.2.0`).
-- **Pending release:** PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27) (`chore(main): release 0.3.0`) is open on `release-please--branches--main`.
-- **Previously local P0 fixes verified merged & released in `v0.2.0`:**
-  - `Vapur.GetHareketSaatleriByHat` returning `*GunlukVapurPlani` (PR [#23](https://github.com/AtaCanYmc/izmir-open-data-go/pull/23), `codex/fix-vapur-pier-timetable`).
-  - `Etkinlikler.GetEtkinlikById` returning `*IzmirEtkinlikDetay` (PR [#24](https://github.com/AtaCanYmc/izmir-open-data-go/pull/24), `codex/fix-event-detail`).
-  - `v0.2.0` migration guide (`docs/migration-v0.2.0.md`, PR [#25](https://github.com/AtaCanYmc/izmir-open-data-go/pull/25)).
-- **Merged on `main` since `v0.2.0`:** PRs [#26](https://github.com/AtaCanYmc/izmir-open-data-go/pull/26), [#28](https://github.com/AtaCanYmc/izmir-open-data-go/pull/28)–[#41](https://github.com/AtaCanYmc/izmir-open-data-go/pull/41) covering JSON/CKAN/retry hardening, new ESHOT/İZSU/Plaj endpoints, typed CSV models, 35-service contract tests, `slog` logging, `ETag` caching, GeoJSON helpers, `cmd/` CLI + MCP server, GoReleaser, GHCR packages, and CI/doc governance.
+- **Latest release:** [`v0.3.0`](https://github.com/AtaCanYmc/izmir-open-data-go/releases/tag/v0.3.0) (PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27)).
+- **Published:** the Go module and the container image `ghcr.io/atacanymc/izmir-open-data-go:main`.
+- **Not published:** prebuilt binaries, the Homebrew formula and versioned container tags. `release.yml` has not run for any tag yet (see item 12).
+- **Known defect in `v0.3.0`:** `Izsu.GetBarajTesisleri` fails to decode, because the API sends `lang` as a number and `IzsuTesis.Lang` is a `*string`. `izmir health` reports the Open Data API as failing for the same reason.
 
 ## Next PR
 
-**`docs(endpoints): sync v0.3.0 typed CSV methods and finalize v0.3.0 release readiness`**
+**`fix(izsu): decode IzsuTesis.Lang as sent by the API`**
 
-- **Scope:** Add `Vapur.GetDetayListTyped` and `Tramvay.GetPlanlananSeferSayilariTyped` to `docs/endpoints.md`, verify `apidiff` against `v0.2.0` reports zero incompatible changes, and prepare PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27) (`v0.3.0`) for merge.
-- **Acceptance criteria:**
-  - `docs/endpoints.md` lists every public method added since `v0.2.0`.
-  - `apidiff -incompatible` between `v0.2.0` and `HEAD` exits clean for `.`, `./client`, `./core`, and `./endpoints`.
-  - `make ci` and `cd cmd && go test -race ./...` pass.
+- **Acceptance criteria:** `GetBarajTesisleri` decodes a live response, its fixture uses the real shape, and `izmir health` reports `opendata` as `ok`.
 
 ---
 
@@ -35,7 +28,7 @@ This roadmap reflects the verified state of `origin/main` (`166393f`). It sets d
 - **Files:** `endpoints/vapur.go`, `endpoints/etkinlikler.go`, `docs/migration-v0.2.0.md`.
 
 ### 2. v0.3.0 Release Gate & Endpoint Catalog Sync
-- **Status:** `In Progress` (PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27) open)
+- **Status:** `Merged` (released in `v0.3.0`, PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27))
 - **Priority:** P0
 - **Rationale:** Ensure `v0.3.0` ships with complete endpoint documentation (`GetDetayListTyped`, `GetPlanlananSeferSayilariTyped`), verified backwards compatibility (`apidiff`), and accurate changelog/migration notes.
 - **Dependencies:** PRs [#26](https://github.com/AtaCanYmc/izmir-open-data-go/pull/26)–[#41](https://github.com/AtaCanYmc/izmir-open-data-go/pull/41) (all merged).
@@ -131,7 +124,7 @@ This roadmap reflects the verified state of `origin/main` (`166393f`). It sets d
 - **Files:** `cmd/go.mod`, `cmd/izmir/`, `cmd/izmir-mcp/`, `cmd/internal/output/`.
 
 ### 12. Binary Distribution & Container Publishing (GoReleaser, Homebrew, GHCR)
-- **Status:** `Needs Verification` (configs/workflows merged in PRs [#31](https://github.com/AtaCanYmc/izmir-open-data-go/pull/31), [#34](https://github.com/AtaCanYmc/izmir-open-data-go/pull/34), [#35](https://github.com/AtaCanYmc/izmir-open-data-go/pull/35), [#36](https://github.com/AtaCanYmc/izmir-open-data-go/pull/36); tag release not yet executed)
+- **Status:** `Needs Verification` (configs/workflows merged in PRs [#31](https://github.com/AtaCanYmc/izmir-open-data-go/pull/31), [#34](https://github.com/AtaCanYmc/izmir-open-data-go/pull/34), [#35](https://github.com/AtaCanYmc/izmir-open-data-go/pull/35), [#36](https://github.com/AtaCanYmc/izmir-open-data-go/pull/36); `v0.3.0` was tagged but `release.yml` did not run, so it has no binaries)
 - **Priority:** P3
 - **Rationale:** Automated cross-platform binaries, Homebrew formula, and multi-arch GHCR images for `izmir` and `izmir-mcp`.
 - **Dependencies:** `v0.3.0` tag push and `HOMEBREW_TAP_GITHUB_TOKEN` repository secret.
@@ -139,7 +132,7 @@ This roadmap reflects the verified state of `origin/main` (`166393f`). It sets d
 - **Files:** `.goreleaser.yaml`, `Dockerfile`, `.github/workflows/release.yml`, `.github/workflows/packages.yml`.
 
 ### 13. CLI Integration Tests & ETag Cache Size Bounds
-- **Status:** `Done` (ready to merge in current PR)
+- **Status:** `Merged` (PR [#43](https://github.com/AtaCanYmc/izmir-open-data-go/pull/43))
 - **Priority:** P3
 - **Rationale:** Added `cmd/izmir/main_test.go` command tests and `MaxEntries` cache cap (default 1000) on `client.ETagTransport`.
 - **Dependencies:** None.
@@ -151,5 +144,5 @@ This roadmap reflects the verified state of `origin/main` (`166393f`). It sets d
 ## Release Milestones
 
 - **`v0.2.0` (Released):** Verified P0 correctness fixes (`Vapur.GetHareketSaatleriByHat`, `Etkinlikler.GetEtkinlikById`), `v0.2.0` migration guide, CSV streaming, Open Data API transport, and CKAN support.
-- **`v0.3.0` (Release PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27) Open):** Reliability hardening (JSON EOF limits, CKAN pagination, retry/CSV cancellation, `parseRetryAfter` overflow fix), new ESHOT/İZSU/Plaj endpoints, verified model fields, typed Vapur/Tramvay CSV models, `slog`/`ETag`/GeoJSON helpers, 35-service contract tests, and initial `cmd/` CLI + MCP + GoReleaser/GHCR distribution.
-- **`v0.4.0` (Planned):** Cross-SDK `api-contract.v1.json` parity with JS/Python repos, `cmd/izmir` command test coverage, bounded `ETagTransport` cache, and verified live-test / release-pipeline automation.
+- **`v0.3.0` (Released):** Reliability hardening (JSON EOF limits, CKAN pagination, retry/CSV cancellation, `parseRetryAfter` overflow fix), new ESHOT/İZSU/Plaj endpoints, verified model fields, typed Vapur/Tramvay CSV models, `slog`/`ETag`/GeoJSON helpers, 35-service contract tests, and initial `cmd/` CLI + MCP + GoReleaser/GHCR distribution.
+- **`v0.4.0` (Planned):** Cross-SDK `api-contract.v1.json` parity with JS/Python repos and verified live-test / release-pipeline automation.

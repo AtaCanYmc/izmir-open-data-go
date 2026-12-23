@@ -1,0 +1,76 @@
+{{define "landing.html"}}{{template "head" .}}<link rel="alternate" hreflang="tr" href="{{.Base}}">
+<link rel="alternate" hreflang="en" href="{{.Base}}en/">
+</head>
+<body class="home">
+{{template "header" .}}
+<main id="main">
+<section class="hero">
+  <img class="map" src="{{.Root}}routes.svg" width="1600" height="900" fetchpriority="high" alt="{{.T "İzmir Körfezi çevresindeki ESHOT hatları; 200 numaralı Mavişehir-Havalimanı hattı turuncu" "ESHOT bus routes around the Gulf of İzmir, with line 200 from Mavişehir to the airport in orange"}}">
+  <div class="intro">
+    <h1>{{.T "İzmir'in açık verisi için Go SDK'sı" "The Go SDK for İzmir's open data"}}</h1>
+    <p>{{.T "Otobüsler, barajlar, nöbetçi eczaneler ve belediyenin veri kataloğu tek istemcide, tipli yapılarla. Dış bağımlılığı yok." "Buses, dams, on-duty pharmacies and the city's data catalogue in one client, with typed results. No external dependencies."}}</p>
+    <div class="install">{{code "text" "go get github.com/AtaCanYmc/izmir-open-data-go"}}</div>
+    <p class="go"><a href="{{if eq .Lang "en"}}{{.Repo}}/blob/main/README.en.md{{else}}docs/integration.html{{end}}">{{.T "Kullanmaya başla" "Get started"}}</a> <a href="{{.Root}}docs/endpoints.html">{{.T "Metotlara bak" "Browse the methods"}}</a></p>
+  </div>
+  <p class="caption">{{.T "Her çizgi bir ESHOT güzergahı. Turuncu olan, Mavişehir'den havalimanına giden 200 numaralı hat." "Every line is an ESHOT bus route. The orange one is line 200, from Mavişehir to the airport."}}</p>
+</section>
+
+<section class="band stream">
+  <div>
+    <h2>{{.T "Haritadaki verinin tamamı bir for döngüsünde" "All the data on the map, in one for loop"}}</h2>
+    <p>{{.T "Güzergah dosyası 13 MB ve 572.164 satır. SDK satırları indirirken verir, siz de yalnızca işinize yarayanı tutarsınız. Döngüden çıkınca indirme de kapanır." "The route file is 13 MB and 572,164 rows. The SDK yields rows while it downloads, so you keep only what you need. Leaving the loop closes the download."}}</p>
+    <figure class="bars">
+      <figcaption>{{.T "Dosyanın tamamı okunurken en yüksek bellek kullanımı" "Peak heap while reading the whole file"}}</figcaption>
+      <dl>
+        <dt><code>AllHatGuzergahlari</code></dt><dd><i class="hot" style="width:6.9%"></i><b>4 MiB</b></dd>
+        <dt><code>GetHatGuzergahlari</code></dt><dd><i style="width:100%"></i><b>58 MiB</b></dd>
+      </dl>
+    </figure>
+  </div>
+  <div>
+    {{sample "hat"}}
+    <p class="out">{{.T "Çıktı" "Output"}}</p>
+    <div class="plain">{{code "text" "200 numaralı hat: 2113 nokta"}}</div>
+  </div>
+</section>
+
+<section class="band tools">
+  <h2>{{.T "Kod yazmadan da kullanın" "Use it without writing code"}}</h2>
+  <div class="pair">
+    <div>
+      <h3>{{.T "Terminalde" "In the terminal"}}</h3>
+      <p>{{.T "izmir komutu katalogda arar, servisleri sorgular; sonucu tablo, JSON, CSV, Markdown veya GeoJSON olarak yazar." "The izmir command searches the catalogue and queries the services. It prints tables, JSON, CSV, Markdown or GeoJSON."}}</p>
+      <div class="plain">{{code "text" "$ izmir search baraj --rows 4 --select name,title\nname                         title\nbaraj-ve-kuyular             Baraj Listesi\nbaraj-su-kalite-raporlari    Baraj Su Kalite Raporları\ngunluk-su-uretimi            Günlük Su Üretimi\nbarajlarin-doluluk-oranlari  Barajların Doluluk Oranları"}}</div>
+      <p><a href="{{.Root}}docs/CLI.html">{{.T "CLI başvurusu (İngilizce)" "CLI reference"}}</a></p>
+    </div>
+    <div>
+      <h3>{{.T "Yapay zeka asistanında" "In an AI assistant"}}</h3>
+      <p>{{.T "izmir-mcp, asistanınıza yaklaşan otobüsleri, nöbetçi eczaneleri, baraj ve otopark durumunu sorma yeteneği verir. Yalnızca okur." "izmir-mcp lets your assistant ask about approaching buses, on-duty pharmacies, dams and car parks. It is read-only."}}</p>
+      {{code "json" "{\n  \"mcpServers\": {\n    \"izmir\": {\n      \"command\": \"docker\",\n      \"args\": [\"run\", \"--rm\", \"-i\",\n        \"ghcr.io/atacanymc/izmir-open-data-go:main\"]\n    }\n  }\n}"}}
+      <p><a href="{{.Root}}docs/MCP.html">{{.T "MCP kılavuzu (İngilizce)" "MCP guide"}}</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band services">
+  <h2>{{if eq .Lang "en"}}{{.Methods}} methods across {{.Services}} services{{else}}{{.Services}} serviste {{.Methods}} metot{{end}}</h2>
+  <dl>{{$p := .}}{{range .Themes}}
+    <div><dt>{{$p.T .TR .EN}}</dt><dd>{{range .Services}}<a href="{{$p.Root}}docs/endpoints.html#{{.Name | anchor}}">{{.Name}} <span>{{.Methods}}</span></a> {{end}}</dd></div>{{end}}
+  </dl>
+</section>
+
+<section class="band errors">
+  <div>
+    <h2>{{.T "Servis yanıt vermediğinde" "When a service does not answer"}}</h2>
+    <p>{{.T "Belediye servisleri yavaşlayabilir, adres değiştirebilir veya hata dönebilir. İstemci bunu sizden saklamaz." "City services slow down, move and fail. The client does not hide that from you."}}</p>
+    <p><a href="{{.Root}}docs/integration.html">{{.T "Entegrasyon kılavuzu" "Integration guide (Turkish)"}}</a></p>
+  </div>
+  <dl>
+    <div><dt>{{.T "Yeniden deneme" "Retries"}}</dt><dd>{{.T "client.WithRetry ile açılır. Artan ve rastgele beklemeyle dener, Retry-After süresine uyar." "Turned on with client.WithRetry. Backs off with jitter and honours Retry-After."}}</dd></div>
+    <div><dt>{{.T "Hata ayrıntısı" "Error detail"}}</dt><dd>{{.T "core.APIError durum kodunu, adresi ve servisin kendi açıklamasını taşır." "core.APIError carries the status code, the URL and the service's own explanation."}}</dd></div>
+    <div><dt>{{.T "Bozuk veri" "Malformed data"}}</dt><dd>{{.T "CSV'deki hatalı bir sayı sıfıra dönüşmez; satır ve sütun adıyla hata olur." "A bad number in a CSV never becomes zero. It is an error naming the row and column."}}</dd></div>
+    <div><dt>{{.T "Sınırlar" "Limits"}}</dt><dd>{{.T "Her çağrı context alır. İsterseniz yanıt boyutunu da sınırlarsınız." "Every call takes a context, and you can cap the response size."}}</dd></div>
+  </dl>
+</section>
+</main>
+{{template "footer" .}}{{end}}

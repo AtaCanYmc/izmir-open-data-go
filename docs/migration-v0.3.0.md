@@ -19,4 +19,4 @@
 - **Bağımsız `cmd/` modülü**:
   - `izmir` CLI (`get`, `search`, `browse`, `inspect`, `datastore`, `stats`, `health`, `completion`; `table`, `json`, `ndjson`, `csv`, `markdown`, `geojson`; `--where`, `--select`)
   - `izmir-mcp` salt okunur MCP sunucusu (STDIO ve Streamable HTTP, alan-odaklı araçlar ve MCP Resources)
-  - GoReleaser, Homebrew tap ve GitHub Packages (GHCR) konteyner imajları
+  - GitHub Packages (GHCR) konteyner imajı. GoReleaser ve Homebrew yapılandırması hazırdır, ancak ikili dosyalar henüz yayımlanmadı

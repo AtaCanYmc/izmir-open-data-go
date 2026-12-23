@@ -6,14 +6,19 @@ The `izmir` binary provides command-line access to İzmir Metropolitan Municipal
 
 ## Installation
 
-Build from source inside `cmd/`:
+Prebuilt binaries are not published yet. Install from source with Go 1.25.1 or newer:
 
 ```bash
-cd cmd
+git clone https://github.com/AtaCanYmc/izmir-open-data-go
+cd izmir-open-data-go/cmd
 go install ./izmir
 ```
 
-Prebuilt binaries for Linux, macOS, and Windows are configured via `.goreleaser.yaml` and Homebrew (`AtaCanYmc/homebrew-tap`).
+The container image also contains the CLI:
+
+```bash
+docker run --rm --entrypoint izmir ghcr.io/atacanymc/izmir-open-data-go:main stats
+```
 
 ## Global Flags
 
@@ -44,6 +49,8 @@ Prebuilt binaries for Linux, macOS, and Windows are configured via `.goreleaser.
 izmir health --format table
 izmir search otopark --rows 10 --format csv
 izmir get izsu/subeler --format ndjson
-izmir get AcikVeriIzsu/DamWellFacility --opendata --format json
+izmir get metro/istasyonlar --where Adi=Konak --format json
+izmir get metro/istasyonlar --select Adi,Enlem,Boylam --format csv
+izmir get AcikVeriIzsuApi/DamWellFacility --opendata --format json
 izmir inspect mavi-bayrakli-plajlar --format json
 ```

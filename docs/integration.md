@@ -1,4 +1,4 @@
-# Go Projelerine Entegrasyon
+# Entegrasyon kılavuzu
 
 ## Kurulum ve istemci oluşturma
 
@@ -143,7 +143,7 @@ if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusTooManyRequests {
 Yeniden deneme varsayılan olarak kapalıdır. `client.WithRetry` ile açın:
 
 ```go
-iz := izmir.New(client.WithRetry(client.RetryPolicy{
+api := izmir.New(client.WithRetry(client.RetryPolicy{
 	MaxRetries: 3,
 	BaseDelay:  500 * time.Millisecond,
 	MaxDelay:   10 * time.Second,
@@ -163,7 +163,7 @@ Yanıt boyutunu sınırlamak için `client.WithMaxResponseBytes(n)` kullanın. J
 Bazı CSV kaynakları büyüktür. Örneğin ESHOT hat güzergahları dosyası yaklaşık 13 MB'tır ve 570.000 satır içerir. `Eshot.AllHatGuzergahlari` ve `Eshot.AllHareketSaatleri`, satırları dosyanın tamamını belleğe almadan tek tek verir:
 
 ```go
-for nokta, err := range izmirClient.Eshot.AllHatGuzergahlari(ctx) {
+for nokta, err := range api.Eshot.AllHatGuzergahlari(ctx) {
 	if err != nil {
 		return err
 	}
