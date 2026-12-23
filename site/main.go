@@ -42,12 +42,14 @@ const (
 //go:embed templates static samples
 var files embed.FS
 
-// doc is one rendered page of docs/.
+// doc is one rendered page of docs/. Title is the menu label; Head and Summary
+// are the search title and description, in the language of the page.
 type doc struct {
-	File, Title, Summary string
-	English              bool
-	Body                 template.HTML
-	Sections             []section
+	File, Title   string
+	Head, Summary string
+	English       bool
+	Body          template.HTML
+	Sections      []section
 }
 
 type section struct{ ID, Text string }
@@ -62,18 +64,26 @@ type docGroup struct {
 func newDocGroups() []docGroup {
 	return []docGroup{
 		{"Kılavuzlar", []*doc{
-			{File: "integration.md", Title: "Entegrasyon", Summary: "Kurulum, zaman aşımı, yeniden deneme, hatalar, akış ve test."},
-			{File: "examples.md", Title: "Örnekler", Summary: "Çalıştırılabilir programlar: baraj doluluğu, güzergah akışı, eşzamanlı işleme."},
+			{File: "integration.md", Title: "Entegrasyon", Head: "İzmir açık verisini Go projesine ekleme kılavuzu",
+				Summary: "İzmir açık veri servislerini Go projenize ekleyin: kurulum, zaman aşımı, yeniden deneme, hata yönetimi, büyük CSV dosyalarını akışla okuma ve test."},
+			{File: "examples.md", Title: "Örnekler", Head: "Go ile İzmir açık verisi örnekleri: baraj, otobüs",
+				Summary: "İzmir açık verisini Go ile okuyan çalıştırılabilir programlar: baraj doluluk oranları, ESHOT otobüs güzergahları ve büyük dosyaları eşzamanlı işleme."},
 		}},
 		{"Başvuru", []*doc{
-			{File: "endpoints.md", Title: "Metotlar", Summary: "Bütün servis grupları ve metot imzaları."},
-			{File: "CLIENT.md", Title: "client paketi", Summary: "İstemci seçenekleri, ETag önbelleği ve taşıma fonksiyonları.", English: true},
-			{File: "CLI.md", Title: "izmir CLI", Summary: "Komutlar, bayraklar ve çıktı biçimleri.", English: true},
-			{File: "MCP.md", Title: "MCP sunucusu", Summary: "Kurulum, araçlar ve kaynaklar.", English: true},
+			{File: "endpoints.md", Title: "Metotlar", Head: "Metotlar: ESHOT, metro, İZBAN, İZSU, eczane",
+				Summary: "Go SDK'sının bütün metotları ve imzaları: ESHOT, metro, İZBAN, tramvay, vapur, İZSU barajları, nöbetçi eczaneler, otoparklar ve CKAN veri kataloğu."},
+			{File: "CLIENT.md", Title: "client paketi", Head: "Go client reference: retries, ETag cache, CSV",
+				Summary: "Reference for the client package of the İzmir open data Go SDK: client options, retries, ETag caching, response size limits and CSV streaming.", English: true},
+			{File: "CLI.md", Title: "izmir CLI", Head: "izmir CLI: query İzmir open data in the terminal",
+				Summary: "Search and query İzmir open data from the terminal. Install the izmir command and export results as a table, JSON, CSV, Markdown or GeoJSON.", English: true},
+			{File: "MCP.md", Title: "MCP sunucusu", Head: "MCP server for İzmir open data",
+				Summary: "Connect AI assistants to İzmir open data with izmir-mcp, a read-only Model Context Protocol server. Docker setup, client configuration and tools.", English: true},
 		}},
 		{"Geçiş notları", []*doc{
-			{File: "migration-v0.3.0.md", Title: "v0.3.0", Summary: "v0.3.0 ile gelenler."},
-			{File: "migration-v0.2.0.md", Title: "v0.2.0", Summary: "v0.2.0 sürümündeki kırıcı değişiklikler."},
+			{File: "migration-v0.3.0.md", Title: "v0.3.0", Head: "v0.3.0 geçiş notları",
+				Summary: "izmir-open-data-go v0.3.0 sürümüne geçiş: yeni metotlar, CLI ve MCP sunucusu ile önceki sürümlerle uyumluluk."},
+			{File: "migration-v0.2.0.md", Title: "v0.2.0", Head: "v0.2.0 geçiş notları",
+				Summary: "izmir-open-data-go v0.1.0 sürümünden v0.2.0 sürümüne geçiş: değişen metot imzaları, dönüş tipleri ve davranışlar."},
 		}},
 	}
 }
@@ -288,6 +298,47 @@ type page struct {
 	Doc                                  *doc
 	Themes                               []theme
 	Methods, Services                    int
+	NoIndex                              bool
+}
+
+// StructuredData describes the page to search engines as schema.org JSON-LD.
+func (p page) StructuredData() map[string]any {
+	id := func(typ, id string, more map[string]any) map[string]any {
+		more["@type"], more["@id"] = typ, id
+		return more
+	}
+	author := map[string]any{"@type": "Person", "name": "Ata Can Yaymacı", "url": "https://github.com/AtaCanYmc"}
+	software := id("SoftwareSourceCode", baseURL+"#software", map[string]any{
+		"name":                "izmir-open-data-go",
+		"url":                 baseURL,
+		"codeRepository":      repoURL,
+		"programmingLanguage": "Go",
+		"runtimePlatform":     "Go 1.25",
+		"version":             p.Version,
+		"license":             "https://www.apache.org/licenses/LICENSE-2.0",
+		"author":              author,
+	})
+	if p.Doc == nil {
+		software["description"] = p.Description
+		return map[string]any{"@context": "https://schema.org", "@graph": []any{
+			id("WebSite", baseURL+"#website", map[string]any{"name": "izmir-open-data-go", "url": baseURL, "inLanguage": []string{"tr", "en"}}),
+			software,
+		}}
+	}
+	home := baseURL
+	if p.Lang == "en" {
+		home += "en/"
+	}
+	return map[string]any{"@context": "https://schema.org", "@graph": []any{
+		id("TechArticle", p.Base+p.Path+"#article", map[string]any{
+			"headline": p.Doc.Head, "description": p.Description, "inLanguage": p.Lang,
+			"url": p.Base + p.Path, "image": p.Base + "og.png", "author": author, "about": software,
+		}),
+		map[string]any{"@type": "BreadcrumbList", "itemListElement": []any{
+			map[string]any{"@type": "ListItem", "position": 1, "name": "izmir-open-data-go", "item": home},
+			map[string]any{"@type": "ListItem", "position": 2, "name": p.Doc.Head},
+		}},
+	}}
 }
 
 // T picks the text for the page language.
@@ -372,18 +423,25 @@ func build(repo, out string) error {
 		if err := tmpl.ExecuteTemplate(&b, tmplName, p); err != nil {
 			return err
 		}
-		fmt.Fprintf(&sitemap, "<url><loc>%s%s</loc></url>\n", baseURL, p.Path)
+		if !p.NoIndex {
+			fmt.Fprintf(&sitemap, "<url><loc>%s%s</loc></url>\n", baseURL, p.Path)
+		}
 		return write(name, b.Bytes())
 	}
 
 	if err := render("index.html", "landing.html", page{Lang: "tr",
 		Title:       "izmir-open-data-go: İzmir açık verisi için Go SDK'sı, CLI ve MCP sunucusu",
-		Description: "İzmir Büyükşehir Belediyesi açık veri servisleri için dış bağımlılığı olmayan Go SDK'sı, komut satırı aracı ve MCP sunucusu."}); err != nil {
+		Description: "ESHOT, metro, İZBAN, baraj doluluğu, nöbetçi eczane ve otopark verileri için Go SDK'sı, komut satırı aracı ve MCP sunucusu. Dış bağımlılığı yok."}); err != nil {
 		return err
 	}
 	if err := render("en/index.html", "landing.html", page{Lang: "en", Root: "../",
 		Title:       "izmir-open-data-go: Go SDK, CLI and MCP server for İzmir open data",
-		Description: "A Go SDK with no external dependencies, a command-line tool and an MCP server for the open data services of İzmir Metropolitan Municipality."}); err != nil {
+		Description: "Go SDK, command-line tool and MCP server for İzmir open data: buses, metro, trains, dam levels, on-duty pharmacies and parking. No dependencies."}); err != nil {
+		return err
+	}
+	// GitHub Pages serves 404.html at any depth, so its links start at the domain root.
+	if err := render("404.html", "404.html", page{Lang: "tr", Root: "/izmir-open-data-go/", NoIndex: true,
+		Title: "Sayfa bulunamadı | izmir-open-data-go", Description: "Aradığınız sayfa yok."}); err != nil {
 		return err
 	}
 	for _, g := range groups {
@@ -400,7 +458,7 @@ func build(repo, out string) error {
 				lang = "en"
 			}
 			if err := render("docs/"+d.Page(), "doc.html", page{Lang: lang, Root: "../", Doc: d,
-				Title: d.Title + " | izmir-open-data-go", Description: d.Summary}); err != nil {
+				Title: d.Head + " | izmir-open-data-go", Description: d.Summary}); err != nil {
 				return err
 			}
 		}

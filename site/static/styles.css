@@ -116,6 +116,7 @@ article :not(pre, a) > code { padding: .1em .3em; background: var(--panel); bord
 table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 th, td { padding: .6rem .9rem .6rem 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 td code { white-space: nowrap; }
+.missing { max-width: 44rem; margin: 0 auto; padding: 3rem 20px 5rem; }
 .edit { margin-top: 3rem; font-size: .9375rem; }
 .filter { position: sticky; top: 53px; z-index: 2; display: grid; gap: .3rem; margin-bottom: 2rem; padding: 1rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .filter label { font-weight: 700; }

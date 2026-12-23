@@ -1,0 +1,11 @@
+{{define "404.html"}}{{template "head" .}}</head>
+<body class="docs">
+{{template "header" .}}
+<main id="main" class="missing">
+  <article>
+    <h1>Sayfa bulunamadı</h1>
+    <p>Bu adreste bir sayfa yok. <a href="{{.Root}}">Ana sayfaya</a> dönün, <a href="{{.Root}}docs/endpoints.html">metotlara</a> veya <a href="{{.Root}}docs/integration.html">kılavuza</a> bakın.</p>
+    <p lang="en">There is no page at this address. Go to the <a href="{{.Root}}en/">English home page</a>.</p>
+  </article>
+</main>
+{{template "footer" .}}{{end}}
