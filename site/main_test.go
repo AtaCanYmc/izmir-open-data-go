@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"html"
 	"io/fs"
 	"net/url"
 	"os"
@@ -9,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 var (
@@ -63,6 +66,10 @@ func TestLinksResolve(t *testing.T) {
 				}
 				continue
 			}
+			ref = strings.TrimPrefix(ref, "/izmir-open-data-go/") // 404.html, at the site root
+			if ref == "" {
+				ref = "./"
+			}
 			u, err := url.Parse(ref)
 			if err != nil {
 				t.Errorf("%s: %q: %v", name, ref, err)
@@ -84,6 +91,76 @@ func TestLinksResolve(t *testing.T) {
 				t.Errorf("%s: no anchor for %q", name, ref)
 			}
 		}
+	}
+}
+
+var (
+	titleRE = regexp.MustCompile(`<title>([^<]*)</title>`)
+	descRE  = regexp.MustCompile(`<meta name="description" content="([^"]*)">`)
+	jsonRE  = regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`)
+)
+
+// Search results show the title and description of each page, so both must be
+// unique and fit the space. The sitemap lists exactly the indexable pages.
+func TestSearchMetadata(t *testing.T) {
+	out := t.TempDir()
+	if err := build("..", out); err != nil {
+		t.Fatal(err)
+	}
+	sitemap, err := os.ReadFile(filepath.Join(out, "sitemap.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]string{}
+	err = filepath.WalkDir(out, func(p string, e fs.DirEntry, err error) error {
+		if err != nil || !strings.HasSuffix(p, ".html") {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		page, rel := string(data), strings.TrimPrefix(filepath.ToSlash(p), filepath.ToSlash(out)+"/")
+		canonical := baseURL + strings.TrimSuffix(rel, "index.html")
+		listed := strings.Contains(string(sitemap), "<loc>"+canonical+"</loc>")
+		if rel == "404.html" {
+			if listed || !strings.Contains(page, `content="noindex"`) {
+				t.Errorf("%s must be noindex and out of the sitemap", rel)
+			}
+			return nil
+		}
+		if !listed || !strings.Contains(page, `<link rel="canonical" href="`+canonical+`">`) {
+			t.Errorf("%s: canonical or sitemap entry is missing", rel)
+		}
+		for _, f := range []struct {
+			name     string
+			re       *regexp.Regexp
+			min, max int
+		}{{"title", titleRE, 30, 75}, {"description", descRE, 80, 160}} {
+			m := f.re.FindStringSubmatch(page)
+			if m == nil {
+				t.Errorf("%s: no %s", rel, f.name)
+				continue
+			}
+			v := html.UnescapeString(m[1])
+			if n := utf8.RuneCountInString(v); n < f.min || n > f.max {
+				t.Errorf("%s: %s has %d characters, want %d to %d: %s", rel, f.name, n, f.min, f.max, v)
+			}
+			if other := seen[v]; other != "" {
+				t.Errorf("%s and %s share the %s %q", rel, other, f.name, v)
+			}
+			seen[v] = rel
+		}
+		m := jsonRE.FindStringSubmatch(page)
+		if m == nil {
+			t.Errorf("%s: no structured data", rel)
+		} else if !json.Valid([]byte(m[1])) {
+			t.Errorf("%s: invalid structured data: %s", rel, m[1])
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

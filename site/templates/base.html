@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Title}}</title>
 <meta name="description" content="{{.Description}}">
-<link rel="canonical" href="{{.Base}}{{.Path}}">
-<meta property="og:type" content="website">
+{{if .NoIndex}}<meta name="robots" content="noindex">
+{{else}}<link rel="canonical" href="{{.Base}}{{.Path}}">
+<script type="application/ld+json">{{.StructuredData}}</script>
+{{end}}<meta property="og:type" content="{{if .Doc}}article{{else}}website{{end}}">
+<meta property="og:site_name" content="izmir-open-data-go">
+<meta property="og:locale" content="{{.T "tr_TR" "en_US"}}">
 <meta property="og:title" content="{{.Title}}">
 <meta property="og:description" content="{{.Description}}">
 <meta property="og:url" content="{{.Base}}{{.Path}}">
 <meta property="og:image" content="{{.Base}}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{.T "İzmir'in ESHOT hatları haritası üzerinde proje adı" "The project name on a map of İzmir's bus routes"}}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{{.Root}}logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
