@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/AtaCanYmc/izmir-open-data-go/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **izsu:** endpoints.IzsuTesis.Lang is *int instead of *string.
+
+### Features
+
+* **site:** improve search titles, descriptions and structured data ([0349a08](https://github.com/AtaCanYmc/izmir-open-data-go/commit/0349a08062c366dadc3b784c04afbc3a8b838571))
+* **site:** improve search titles, descriptions and structured data ([5bbfd7d](https://github.com/AtaCanYmc/izmir-open-data-go/commit/5bbfd7d023648923812ff4096fe4f9d43a4b7c72))
+
+
+### Bug Fixes
+
+* **izsu:** decode IzsuTesis.Lang as the number the API sends ([7c90713](https://github.com/AtaCanYmc/izmir-open-data-go/commit/7c90713bb2a883bb7d5e47848c14c3474eb09869))
+
 ## [0.3.0](https://github.com/AtaCanYmc/izmir-open-data-go/compare/v0.2.0...v0.3.0) (2026-12-21)
 
 
