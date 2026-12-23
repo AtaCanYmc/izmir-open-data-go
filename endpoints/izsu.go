@@ -110,7 +110,7 @@ type IzsuTesis struct {
 	ShowWaterStatus      bool    `json:"showWaterStatus"`
 	ShowProduction       bool    `json:"showProduction"`
 	EntityStatus         *int    `json:"entityStatus"`
-	Lang                 *string `json:"lang"`
+	Lang                 *int    `json:"lang"`
 }
 
 // IzsuBarajDurumu is the water status of one dam on one day.

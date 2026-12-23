@@ -15,10 +15,10 @@ func TestVerifiedModelFieldsDecode(t *testing.T) {
 	}
 
 	var tesis IzsuTesis
-	if err := json.Unmarshal([]byte(`{"id":"u1","entityStatus":1,"lang":"tr"}`), &tesis); err != nil {
+	if err := json.Unmarshal([]byte(`{"id":"u1","entityStatus":0,"lang":0}`), &tesis); err != nil {
 		t.Fatal(err)
 	}
-	if tesis.EntityStatus == nil || *tesis.EntityStatus != 1 || tesis.Lang == nil || *tesis.Lang != "tr" {
+	if tesis.EntityStatus == nil || *tesis.EntityStatus != 0 || tesis.Lang == nil || *tesis.Lang != 0 {
 		t.Fatalf("unexpected IzsuTesis: %+v", tesis)
 	}
 
