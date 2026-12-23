@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+        type: string
+    secrets:
+      HOMEBREW_TAP_GITHUB_TOKEN:
+        description: Token that can push to the Homebrew tap; the formula is skipped without it
+        required: false
 
 permissions:
   contents: write
@@ -15,6 +25,8 @@ jobs:
       - name: Checkout Source Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Empty on a tag push, where the default ref is already the tag.
+          ref: ${{ inputs.tag }}
           fetch-depth: 0
 
       - name: Set up Go

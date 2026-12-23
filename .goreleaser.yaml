@@ -55,6 +55,9 @@ brews:
       owner: AtaCanYmc
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    # Without a tap token, build the formula but do not push it.
+    skip_upload: '{{ if isEnvSet "HOMEBREW_TAP_GITHUB_TOKEN" }}auto{{ else }}true{{ end }}'
     homepage: "https://github.com/AtaCanYmc/izmir-open-data-go"
     description: "CLI and MCP server for İzmir Metropolitan Municipality Open Data"
     license: "Apache-2.0"
