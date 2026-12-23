@@ -11,7 +11,9 @@ This directory is an independent Go module (`github.com/AtaCanYmc/izmir-open-dat
 | `izmir` | `./izmir` | CLI for querying Open API, Open Data API, and CKAN datasets as `table`, `json`, `ndjson`, `csv`, `markdown`, or `geojson`. |
 | `izmir-mcp` | `./izmir-mcp` | Read-only MCP server supporting STDIO (default) and Streamable HTTP (`/mcp`). |
 
-## Quick Start
+To install a release build, see the [CLI Reference](../docs/CLI.md#installation).
+
+## Build
 
 ```bash
 cd cmd

@@ -1,19 +1,12 @@
 # Roadmap — İzmir Open Data Go
 
-This roadmap reflects the state of `main` after `v0.3.0`. It sets direction and scope without date commitments. The root Go SDK module (`go.mod`, no `go.sum`) remains strictly standard-library-only; CLI and MCP binaries live in the isolated `cmd/` module (`cmd/go.mod`).
+This roadmap reflects the state of `main` after `v0.4.0`. It sets direction and scope without date commitments. The root Go SDK module (`go.mod`, no `go.sum`) remains strictly standard-library-only; CLI and MCP binaries live in the isolated `cmd/` module (`cmd/go.mod`).
 
 ## Current Status
 
-- **Latest release:** [`v0.3.0`](https://github.com/AtaCanYmc/izmir-open-data-go/releases/tag/v0.3.0) (PR [#27](https://github.com/AtaCanYmc/izmir-open-data-go/pull/27)).
-- **Published:** the Go module and the container image `ghcr.io/atacanymc/izmir-open-data-go:main`.
-- **Not published:** prebuilt binaries, the Homebrew formula and versioned container tags. `release.yml` has not run for any tag yet (see item 12).
-- **Known defect in `v0.3.0`:** `Izsu.GetBarajTesisleri` fails to decode, because the API sends `lang` as a number and `IzsuTesis.Lang` is a `*string`. `izmir health` reports the Open Data API as failing for the same reason.
-
-## Next PR
-
-**`fix(izsu): decode IzsuTesis.Lang as sent by the API`**
-
-- **Acceptance criteria:** `GetBarajTesisleri` decodes a live response, its fixture uses the real shape, and `izmir health` reports `opendata` as `ok`.
+- **Latest release:** [`v0.4.0`](https://github.com/AtaCanYmc/izmir-open-data-go/releases/tag/v0.4.0) (PR [#48](https://github.com/AtaCanYmc/izmir-open-data-go/pull/48)).
+- **Published:** the Go module, prebuilt `izmir` and `izmir-mcp` binaries for Linux, macOS and Windows, and the container image `ghcr.io/atacanymc/izmir-open-data-go`.
+- **Not published:** the Homebrew formula (see item 12).
 
 ---
 
@@ -124,11 +117,11 @@ This roadmap reflects the state of `main` after `v0.3.0`. It sets direction and 
 - **Files:** `cmd/go.mod`, `cmd/izmir/`, `cmd/izmir-mcp/`, `cmd/internal/output/`.
 
 ### 12. Binary Distribution & Container Publishing (GoReleaser, Homebrew, GHCR)
-- **Status:** `Needs Verification` (configs/workflows merged in PRs [#31](https://github.com/AtaCanYmc/izmir-open-data-go/pull/31), [#34](https://github.com/AtaCanYmc/izmir-open-data-go/pull/34), [#35](https://github.com/AtaCanYmc/izmir-open-data-go/pull/35), [#36](https://github.com/AtaCanYmc/izmir-open-data-go/pull/36); `v0.3.0` was tagged but `release.yml` did not run, so it has no binaries)
+- **Status:** `In Progress` (configs/workflows merged in PRs [#31](https://github.com/AtaCanYmc/izmir-open-data-go/pull/31), [#34](https://github.com/AtaCanYmc/izmir-open-data-go/pull/34), [#35](https://github.com/AtaCanYmc/izmir-open-data-go/pull/35), [#36](https://github.com/AtaCanYmc/izmir-open-data-go/pull/36); binaries and versioned images published for `v0.4.0`; the Homebrew formula is still missing. The binaries were published by a manual `release.yml` run after the automatic one failed, so the next release is the first test of the automatic path)
 - **Priority:** P3
 - **Rationale:** Automated cross-platform binaries, Homebrew formula, and multi-arch GHCR images for `izmir` and `izmir-mcp`.
-- **Dependencies:** `v0.3.0` tag push and `HOMEBREW_TAP_GITHUB_TOKEN` repository secret.
-- **Acceptance criteria:** First `v0.3.0` tag triggers `release.yml` and `packages.yml` cleanly; binaries and `ghcr.io/atacanymc/izmir-open-data-go:0.3.0` are installable.
+- **Dependencies:** `HOMEBREW_TAP_GITHUB_TOKEN` repository secret, for the formula only.
+- **Acceptance criteria:** A merged release PR publishes binaries and versioned images without manual steps, and `brew install` works from the tap.
 - **Files:** `.goreleaser.yaml`, `Dockerfile`, `.github/workflows/release.yml`, `.github/workflows/packages.yml`.
 
 ### 13. CLI Integration Tests & ETag Cache Size Bounds
@@ -145,4 +138,5 @@ This roadmap reflects the state of `main` after `v0.3.0`. It sets direction and 
 
 - **`v0.2.0` (Released):** Verified P0 correctness fixes (`Vapur.GetHareketSaatleriByHat`, `Etkinlikler.GetEtkinlikById`), `v0.2.0` migration guide, CSV streaming, Open Data API transport, and CKAN support.
 - **`v0.3.0` (Released):** Reliability hardening (JSON EOF limits, CKAN pagination, retry/CSV cancellation, `parseRetryAfter` overflow fix), new ESHOT/İZSU/Plaj endpoints, verified model fields, typed Vapur/Tramvay CSV models, `slog`/`ETag`/GeoJSON helpers, 35-service contract tests, and initial `cmd/` CLI + MCP + GoReleaser/GHCR distribution.
-- **`v0.4.0` (Planned):** Cross-SDK `api-contract.v1.json` parity with JS/Python repos and verified live-test / release-pipeline automation.
+- **`v0.4.0` (Released):** `IzsuTesis.Lang` decoding fix (breaking type change), the documentation site, and the first prebuilt binaries and versioned container images.
+- **`v0.5.0` (Planned):** Cross-SDK `api-contract.v1.json` parity with JS/Python repos and verified live-test / release-pipeline automation.

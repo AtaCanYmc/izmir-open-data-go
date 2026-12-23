@@ -6,10 +6,14 @@
 
 ## Installation
 
-Run the published container image, or install from source with Go 1.25.1 or newer.
+Use one of these:
+
+- **Prebuilt binary:** `izmir-mcp` ships in the same archive as the CLI. Follow the [installation steps](CLI.md#prebuilt-binaries).
+- **Container image:** see below. `latest` is the newest release; use a version tag such as `0.4` to stay on one release line.
+- **Source:** needs Go 1.25.1 or newer.
 
 ```bash
-docker pull ghcr.io/atacanymc/izmir-open-data-go:main
+docker pull ghcr.io/atacanymc/izmir-open-data-go:latest
 ```
 
 ```bash
@@ -43,8 +47,8 @@ izmir-mcp --http :8080
 With Docker:
 
 ```bash
-docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:main
-docker run --rm -p 8080:8080 ghcr.io/atacanymc/izmir-open-data-go:main --http :8080
+docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:latest
+docker run --rm -p 8080:8080 ghcr.io/atacanymc/izmir-open-data-go:latest --http :8080
 ```
 
 Example MCP client configuration for Docker (STDIO):
@@ -54,7 +58,7 @@ Example MCP client configuration for Docker (STDIO):
   "mcpServers": {
     "izmir-open-data": {
       "command": "docker",
-      "args": ["run", "--rm", "-i", "ghcr.io/atacanymc/izmir-open-data-go:main"]
+      "args": ["run", "--rm", "-i", "ghcr.io/atacanymc/izmir-open-data-go:latest"]
     }
   }
 }

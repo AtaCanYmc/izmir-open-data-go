@@ -9,6 +9,10 @@
         {
           "type": "generic",
           "path": "client/client.go"
+        },
+        {
+          "type": "generic",
+          "path": "docs/CLI.md"
         }
       ]
     }

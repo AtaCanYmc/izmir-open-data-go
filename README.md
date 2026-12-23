@@ -114,13 +114,17 @@ Zaman aşımı, yanıt boyutu sınırı, günlükleme ve test için [entegrasyon
 
 ## CLI ve MCP sunucusu
 
-İki araç da ayrı [`cmd/`](cmd/README.md) modülündedir, böylece SDK bağımlılıksız kalır. Hazır ikili dosya henüz yayımlanmadı; kaynaktan kurun:
+İki araç da ayrı [`cmd/`](cmd/README.md) modülündedir, böylece SDK bağımlılıksız kalır. Linux, macOS ve Windows için hazır dosyalar [son sürüm sayfasındadır](https://github.com/AtaCanYmc/izmir-open-data-go/releases/latest); her arşivde iki araç da bulunur. Terminalden kurulum için [kurulum adımlarına](docs/CLI.md#installation) bakın.
+
+Go ile kaynaktan da kurabilirsiniz:
 
 ```bash
 git clone https://github.com/AtaCanYmc/izmir-open-data-go
 cd izmir-open-data-go/cmd
 go install ./izmir ./izmir-mcp
 ```
+
+Kurduktan sonra:
 
 ```bash
 izmir search otopark --rows 3
@@ -130,7 +134,7 @@ izmir get metro/istasyonlar --select Adi,Enlem,Boylam --format csv
 MCP sunucusu Docker ile kurulum yapmadan da çalışır:
 
 ```bash
-docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:main
+docker run --rm -i ghcr.io/atacanymc/izmir-open-data-go:latest
 ```
 
 Ayrıntılar: [CLI başvurusu](docs/CLI.md), [MCP kılavuzu](docs/MCP.md).

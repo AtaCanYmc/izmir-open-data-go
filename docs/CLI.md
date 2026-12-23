@@ -6,7 +6,40 @@ The `izmir` binary provides command-line access to İzmir Metropolitan Municipal
 
 ## Installation
 
-Prebuilt binaries are not published yet. Install from source with Go 1.25.1 or newer:
+### Prebuilt binaries
+
+Each release has archives for Linux, macOS and Windows on amd64 and arm64. Every archive contains both `izmir` and `izmir-mcp`.
+
+On Linux and macOS, download the archive for your machine, verify its checksum and unpack it:
+
+<!-- x-release-please-start-version -->
+
+```bash
+VERSION=0.4.0
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
+FILE="izmir-open-data-go_${VERSION}_${OS}_${ARCH}.tar.gz"
+URL="https://github.com/AtaCanYmc/izmir-open-data-go/releases/download/v${VERSION}"
+curl -fsSLO "$URL/$FILE"
+curl -fsSL "$URL/checksums.txt" | grep "$FILE" | shasum -a 256 -c
+tar -xzf "$FILE" izmir izmir-mcp
+```
+
+<!-- x-release-please-end -->
+
+Then move both files to a directory on your `PATH`:
+
+```bash
+sudo install izmir izmir-mcp /usr/local/bin/
+```
+
+On Windows, download the `.zip` for your machine from the [latest release](https://github.com/AtaCanYmc/izmir-open-data-go/releases/latest) and unpack `izmir.exe` and `izmir-mcp.exe` to a directory on your `PATH`.
+
+The binaries are not signed with a developer certificate, so macOS may block a copy downloaded with a browser. The commands above avoid that.
+
+### From source
+
+With Go 1.25.1 or newer:
 
 ```bash
 git clone https://github.com/AtaCanYmc/izmir-open-data-go
@@ -14,10 +47,12 @@ cd izmir-open-data-go/cmd
 go install ./izmir
 ```
 
-The container image also contains the CLI:
+### Container image
+
+The image runs the MCP server by default and also contains the CLI:
 
 ```bash
-docker run --rm --entrypoint izmir ghcr.io/atacanymc/izmir-open-data-go:main stats
+docker run --rm --entrypoint izmir ghcr.io/atacanymc/izmir-open-data-go:latest stats
 ```
 
 ## Global Flags
